@@ -1,0 +1,12 @@
+{
+  "_note": "slug = the company's board token in its ATS URL. VERIFY each before trusting: Greenhouse -> https://boards.greenhouse.io/<slug> , Lever -> https://jobs.lever.co/<slug>. This is a tiny seed — grow it to 200-500 companies you'd actually work at. Great sources to scrape slugs from: github.com/SimplifyJobs/New-Grad-Positions and github.com/SimplifyJobs/Summer2026-Internships.",
+  "companies": [
+    { "name": "Databricks", "ats": "greenhouse", "slug": "databricks" },
+    { "name": "Figma", "ats": "greenhouse", "slug": "figma" },
+    { "name": "Ramp", "ats": "greenhouse", "slug": "ramp" },
+    { "name": "Airtable", "ats": "greenhouse", "slug": "airtable" },
+    { "name": "Coinbase", "ats": "greenhouse", "slug": "coinbase" },
+    { "name": "Plaid", "ats": "greenhouse", "slug": "plaid" },
+    { "name": "Netlify", "ats": "lever", "slug": "netlify" }
+  ]
+}
