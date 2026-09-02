@@ -1,30 +1,39 @@
 # 💿 jobsweep
 
-A Y2K-styled job-application **aggregator + tailoring** desktop for internships and
-new-grad roles. It sweeps public ATS boards into one feed, scores every role against your
-profile, drafts a tailored resume + short cover letter, and hands you a copy-paste sheet
-for the application form. You click submit.
+A Y2K-styled desktop that sweeps public job boards into one feed, scores every role
+against your profile, tailors your resume, and **autofills the application** — right up to
+the submit button, which you click yourself.
 
-> Built because applying to hundreds of jobs by hand is a soul-crushing waste of a good
-> candidate's time.
+**~3,000 live early-career roles in about 80 seconds, from a cold start, no signup.**
 
-**~3,000 live early-career roles in about 80 seconds, from a cold start, with no signup.**
+---
+
+## Contents
+
+1. [Quickstart](#quickstart)
+2. [How it works](#how-it-works) — the five-step loop
+3. [Your resume](#your-resume)
+4. [The Chrome extension](#the-chrome-extension) — the autofill
+5. [Tracking your applications](#tracking-your-applications) — what's automatic, what isn't
+6. [Filtering the feed](#filtering-the-feed) — location, dates, fit
+7. [Moving to another machine](#moving-to-another-machine)
+8. [Reference](#reference) — scripts, layout, design decisions
 
 ---
 
 ## Quickstart
 
-Requires **Node 24+** (tested on 26.3). That's it — no database to provision, no
-`npm install` needed to run it.
+Needs **Node 24+** (tested on 26.3). No database to provision, no `npm install` to run it.
 
 ```bash
 git clone https://github.com/sarahs27/jobsweep.git
 cd jobsweep
-cp profile.example.json profile.json   # then edit it — or edit it later in the UI
-npm run init                           # create the SQLite db + seed the watchlist
-npm run ingest                         # first sweep (~80s)
-npm start                              # → http://localhost:4173
+npm run init      # create the SQLite db + seed the watchlist
+npm run ingest    # first sweep (~80s)
+npm start         # → http://localhost:4173
 ```
+
+Then open **Profile** and fill it in, and **My Resumes** and upload your PDF.
 
 Optional, for resume tailoring and cover letters:
 
@@ -33,123 +42,173 @@ npm install                            # pulls @anthropic-ai/sdk
 echo 'ANTHROPIC_API_KEY=sk-ant-...' > .env
 ```
 
-Without a key everything else still works — the tailor buttons just return a clear
-"no key set" message instead of failing.
-
-### Why there's nothing to install
-
-Node 24+ ships three things this project leans on hard:
-
-- **`node:sqlite`** — a built-in database. No Postgres, no Neon account, no connection string.
-- **native TypeScript type-stripping** — `.ts` files run directly. No build step, no `dist/`.
-- **built-in `fetch`** — no axios/node-fetch.
-
-The only dependency in the entire project is the Anthropic SDK, and it's an
-`optionalDependency` the core app degrades cleanly without.
-
-> One consequence worth knowing: because Node strips types rather than compiling, relative
-> imports use real `.ts` specifiers (`from "../db/db.ts"`), and TS syntax that *isn't*
-> erasable — parameter properties, `enum`, `namespace` — will not run.
-> `tsconfig.json` sets `erasableSyntaxOnly` so `npm run typecheck` catches that for you.
+Without a key everything else still works — the tailor buttons say "no key set" instead of
+failing.
 
 ---
 
-## Two deliberate design decisions (read these before you "improve" them)
+## How it works
 
-1. **Auto-fill, never auto-submit.** LinkedIn/Indeed/Workday ToS prohibit automated
-   submission, and detection gets accounts banned. The tool does 100% of the work up to
-   the submit button; you glance and click. Safer, and a better interview story than a bot
-   that silently fires off 200 half-wrong applications.
-2. **Sweep every ~10 minutes, not every few seconds.** Jobs post a few times an *hour*.
-   Sub-minute polling just earns a rate-limit ban. The interval is a slider in Settings
-   (floor: 5 min) so you keep the knob without the footgun, and the running server
-   re-reads it every tick — no restart.
+**1. Sweep.** Every ~10 minutes it pulls six public JSON feeds — SimplifyJobs New-Grad and
+Internships (highest yield), Greenhouse, Lever, Ashby, SmartRecruiters — across a watchlist
+of 282 company boards. No scraping, no API keys, no rate-limit games.
 
-A third, quieter one: **the resume tailor selects, it never invents.** It picks and
-lightly rephrases bullets from the bank in your profile, and any bullet id the model
-returns that isn't in your bank is dropped before you ever see it. You cannot end up with
-a fabricated internship on a resume you submit.
-
----
-
-## What it does
-
-**Sweeps six sources**, all public JSON, no scraping and no API keys:
-
-| Source | What it is |
-| --- | --- |
-| SimplifyJobs New-Grad + Internships | Community-curated cohort lists. Highest yield by far, and needs no watchlist. |
-| Greenhouse | `boards-api.greenhouse.io` job board API |
-| Lever | `api.lever.co/v0/postings` |
-| Ashby | `api.ashbyhq.com/posting-api/job-board` |
-| SmartRecruiters | `api.smartrecruiters.com/v1/companies/{slug}/postings` |
-
-The company watchlist ships with 282 boards, every one live-probed at build time. It
-self-heals: `npm run verify -- --fix` disables dead slugs, and `npm run discover` mines the
-Simplify feeds for more (it surfaces ~470 valid company/ATS pairs in total).
-
-**Scores every role, transparently.** Not a black box — every point is attributable, and
-the UI shows you the arithmetic:
+**2. Score.** Every role gets 0–100, and every point is attributable. The UI shows you the
+arithmetic:
 
 ```
 93  Figma — Software Engineer Intern (Winter 2027)
     +25 internship
     +20 title matches "software engineer"
     +25 skills: javascript, python, go, java, distributed systems, git
-    +15 location: new york
+    +15 location: New York
     +8  posted in last 2 weeks
 ```
 
-Hard filters short-circuit to zero and never reach your feed: blocked companies and
-keywords, security clearance, PhD-required, role-type mismatch, explicit no-sponsorship
-(if you need it), and **roles based outside the US** if you're US-authorized — otherwise
-"Remote Poland" tops your list and wastes your afternoon.
+Some things are hard filters — they score 0 and never reach your feed: blocked companies
+and keywords, security clearance, PhD-required, role-type mismatch, explicit
+no-sponsorship, and roles based outside the US if you're US-authorized. (Otherwise "Remote
+Poland" tops your list and wastes your afternoon.)
 
-**Tracks the whole funnel.** 12 statuses from `discovered` through `offer`, star, notes,
-auto-stamped `applied_at`, and an auto-ghost rule that flips anything silent for 21 days
-to `ghosted` so your tracker reflects reality.
+**3. Pick.** You read the feed and star what you want. This step is deliberately yours.
 
-**Fills the form — actually fills it.** The Chrome extension in `extension/` opens on any
-application page, matches the tab to a job in your feed, and types every field it can
-identify: name, email, phone, address, school, degree, grad date, GPA, links, work
-authorization, sponsorship, cover letter — and attaches your resume PDF as a real file
-upload. Filled fields get a purple outline, anything it wasn't confident about gets a pink
-dashed one so you can see at a glance what still needs you. It never touches a submit
-button, and it deliberately leaves the demographic questions blank.
+**4. Tailor** (needs an API key). Picks the strongest bullets from your bank for that
+specific JD and drafts a short cover letter in your voice.
 
-The Autofill Sheet window is still there as the fallback for the ATS nobody has adapted
-yet: the same fields, click-to-copy.
+**5. Fill.** The Chrome extension types the whole application and attaches your resume.
+You check it and click submit.
 
 ---
 
 ## Your resume
 
 Open **My Resumes** and upload the PDF. Keep more than one version — the one with grad
-school and the one without — label them, and pick per application from the extension.
+school and the one without — label them, and pick per application in the extension.
 
-Two things happen with an upload, and they're deliberately separate:
+Two separate things happen with an upload:
 
-- **The bytes are stored verbatim**, and that exact file is what gets attached to
-  applications. An employer receives the resume you designed, not a re-render of it.
-- **Parse** (optional, needs an API key) reads the PDF with Claude and fills your profile
-  and bullet bank. It only fills fields you left blank — anything you typed yourself wins
-  — and it merges rather than replaces, so a second resume widens the bank instead of
-  overwriting it.
+- **The bytes are stored verbatim**, and that exact file is what gets attached. An employer
+  receives the resume you designed, not a re-render of it.
+- **Parse** (optional, needs a key) reads the PDF with Claude and fills your profile and
+  bullet bank. It only fills fields you left blank, and it merges rather than replaces, so
+  a second resume widens the bank instead of overwriting it.
 
-Tailoring then selects from that bank. It never writes a bullet that isn't in your resume.
+**The tailor selects, it never invents.** It picks and lightly rephrases bullets that are
+already in your bank; any bullet the model returns that isn't in your bank is dropped
+before you see it. You cannot end up with a fabricated internship on a resume you submit.
+
+> Not built yet: re-rendering the *tailored* bullets into your own PDF layout. Today the
+> tailored bullets are a list you copy, and the attached PDF is your original, untouched.
+
+---
+
+## The Chrome extension
+
+This is the autofill. Load it once:
+
+1. Go to `chrome://extensions`
+2. Turn on **Developer mode** (top right)
+3. **Load unpacked** → pick the `jobsweep/extension` folder
+4. Pin the 🦋 icon to your toolbar
+
+Then, with `npm start` running:
+
+1. Open a job application page (the extension talks to your local server on `:4173`)
+2. Click the 🦋 icon — it matches the tab to a job in your feed
+3. Choose which resume version to attach
+4. Hit **Fill this application**
+5. Read it over, fix anything it flagged, and **submit it yourself**
+6. Click **Mark applied** in the popup so the tracker knows
+
+**What the colours mean:** a purple outline is a field it filled confidently. A pink dashed
+outline is a guess — check those. Anything you'd already typed is left alone, and the
+demographic/EEO questions are deliberately left blank.
+
+**Why it works on boards nobody has adapted:** it identifies fields from everything around
+them (label, `aria-label`, placeholder, `name`, `data-qa`, `data-automation-id`, and up to
+four ancestors) rather than from a per-site selector list. Values are written through the
+native `value` setter so React's controlled inputs actually notice, and the resume is
+attached via a synthesised `DataTransfer` so it looks like a genuine file pick.
+
+**Privacy:** the server only answers extension requests from `chrome-extension://` origins,
+so a random website can't read your profile out of it.
+
+If an ATS defeats it, the **Autofill Sheet** window is the fallback: the same fields,
+click-to-copy.
+
+---
+
+## Tracking your applications
+
+Every job carries one status. Twelve of them, from `discovered` to `offer`.
+
+**What moves automatically:**
+
+| Trigger | Status becomes |
+| --- | --- |
+| A sweep finds the job | `discovered` |
+| You tailor a resume or cover letter for it | `tailored` |
+| The extension fills the form | `ready_to_apply` |
+| You click **Mark applied** in the extension | `applied`, and `applied_at` is stamped |
+| 21 days of silence after applying | `ghosted` |
+
+**What doesn't:** everything after you hit submit. When a company emails you an OA, an
+interview invite, or a rejection, **you set the status yourself** — in the job detail
+window or the Tracker.
+
+That's the honest state of it: there is no email integration yet, so jobsweep cannot see
+your inbox and cannot know a company replied. It tracks what you tell it plus what it did
+itself. Gmail (readonly) to auto-advance the funnel is the top roadmap item.
+
+The 21-day auto-ghost exists so the tracker reflects reality without you maintaining it —
+otherwise `applied` slowly becomes a pile of 200 rows that means nothing. **Stats.exe**
+reads response rate off these statuses, so it's only as accurate as you keep them.
+
+---
+
+## Filtering the feed
+
+The toolbar across the top of **Job Feed**:
+
+| Control | What it does |
+| --- | --- |
+| search | title, company or location substring |
+| 📍 location | comma-separated; suggestions come from your profile |
+| date range | defaults to **past 3 months** |
+| Inbox / All / … | filter by status |
+| role | intern / new grad |
+| sort | best fit, newest found, recently posted, company |
+| ★ / 🌐 | starred only / remote only |
+
+**On old postings.** Boards report when a req was first *opened*, and some companies leave
+an evergreen one open for years — a real Palantir listing in this feed dates to 2020. They
+aren't bugs and they aren't always dead, but they shouldn't crowd the top. Two things
+handle it: the feed defaults to the past 3 months, and the score penalises age steeply
+(−10 past 90 days, −30 past a year, −45 past two). Widen the date range to "Any age" if
+you want to see them.
+
+**On location.** Your profile's locations normally only *add points* (+15), which is why a
+great San Francisco role can still out-rank a good New York one. Two ways to tighten it:
+
+- **Per search:** type in the 📍 box. `NYC`, `New York City` and `New York` all find the
+  same jobs — aliases are built in for the major metros.
+- **Permanently:** tick **Locations only** in Profile → Preferences. Anything outside your
+  list is then hidden entirely. Re-score afterwards to apply it to jobs already in the db.
+
+Either way, a role posted in **several** cities counts if **any** of them is yours — a
+"San Francisco • New York" listing still shows under New York. You only lose the ones that
+are SF-and-nowhere-else.
 
 ---
 
 ## Moving to another machine
 
-Yes — it runs anywhere with Node 24+, and nothing in it is tied to the machine it was
-built on. But `data/` and `profile.json` are gitignored, so a fresh clone gets the code
-and none of *you*: no profile, no resume files, no application history.
+Yes, it runs anywhere with Node 24+. But `data/` and `profile.json` are gitignored, so a
+fresh clone gets the code and none of *you*.
 
-**Before you leave the old machine**, in Settings → *Move to another machine*, click
-**Export backup** (or `npm run backup`). You get one JSON file with your profile, your
-resume PDFs, your settings, and every application you're tracking. Put it somewhere that
-isn't the old laptop.
+**Before you leave the old machine:** Settings → *Move to another machine* → **Export
+backup** (or `npm run backup`). One JSON file with your profile, your resume PDFs, your
+settings, and every application you're tracking. Put it somewhere that isn't that laptop.
 
 **On the new one:**
 
@@ -164,86 +223,19 @@ npm start
 
 Or skip the CLI: `npm run init && npm start`, then Settings → **Import backup**.
 
-Importing merges rather than replaces, and on a conflict the newer edit wins, so running
-it twice is harmless and you can't clobber work you did on the other machine. The 3,000
-discovered jobs deliberately aren't in the file — they're public data that a sweep
-rebuilds in two minutes, and shipping them would only make the backup big and stale.
+Importing merges and the newer edit wins, so running it twice is harmless and you can't
+clobber work you did on the other machine. The 3,000 discovered jobs deliberately aren't in
+the file — public data that a sweep rebuilds in two minutes.
 
-Two per-machine things the backup can't carry: your `.env` (the Anthropic key) and the
-unpacked extension, which you load again from `chrome://extensions`.
-
----
-
-## The extension
-
-```
-chrome://extensions → Developer mode → Load unpacked → pick jobsweep/extension
-```
-
-Leave `npm start` running; the extension talks to it on `localhost:4173`. Open a job
-application, click the JobSweep icon, choose a resume version, hit **Fill this
-application**, then check it over and submit it yourself.
-
-It works by injecting `extension/fill.js`, which identifies fields from everything around
-them (label, `aria-label`, placeholder, `name`, `data-qa`, `data-automation-id`, and up to
-four ancestors) rather than from a per-site selector list, so an ATS it has never seen
-usually still fills. Values are written through the native `value` setter so React's
-controlled inputs actually notice, and the resume is attached via a synthesised
-`DataTransfer` so it looks like a genuine file pick. Anything you already typed is left
-alone.
-
-The server only accepts these requests from `chrome-extension://` origins — a random
-website can't read your profile out of it.
+**Three things per machine the backup can't carry:** your `.env` (the API key), the
+unpacked extension (reload it from `chrome://extensions`), and — if you cloned over SSH —
+your git key. Clone over **HTTPS** if you don't have one on the new machine.
 
 ---
 
-## The desktop
+## Reference
 
-A real Win98/Y2K window manager: draggable and resizable windows, a taskbar, CRT
-scanlines, a marquee ticker of your top matches, and a hit counter. All of it is
-hand-written CSS and vanilla JS. No framework, no build, no image files — the leopard
-wallpaper and the mascots are generated SVG.
-
-Seven themes. `glam` (default), `bubblegum` and `cyber` are the girly Y2K layer — leopard
-print, chrome and holographic gradients, purple/pink/blue — and live in `glam.css`;
-`98`, `xp`, `aero` and `boring` are the classic set in `y2k.css`. The two files don't
-overlap, so editing one can't break the other.
-
-Windows: **Job Feed**, **Job detail**, **My Resumes**, **Autofill Sheet**, **Tracker**,
-**Stats**, **Profile**, **Settings**, **Activity**, **About**.
-
----
-
-## Architecture
-
-```
-┌─ ingest ────────────┐   ┌─ core ─────────────┐   ┌─ surfaces ──────┐
-│ SimplifyJobs ×2  ✅ │   │ node:sqlite        │   │ Y2K desktop  ✅ │
-│ Greenhouse       ✅ │──▶│ hash dedupe        │──▶│ autofill sheet ✅│
-│ Lever            ✅ │   │ transparent score  │   │ browser ext  ⬜ │
-│ Ashby            ✅ │   │ Claude tailor      │   │ PDF export   ⬜ │
-│ SmartRecruiters  ✅ │   │ 12-state funnel    │   └─────────────────┘
-│ Workday          ⬜ │   └────────────────────┘
-└─────────────────────┘             ▲
-                            Gmail API (readonly, later)
-```
-
-```
-src/
-  db/        schema.sql + a thin sync wrapper over node:sqlite
-  ingest/    one module per source, plus normalize.ts (the shared shape)
-  core/      profile.ts, score.ts, tailor.ts
-  server/    api.ts (all logic) + server.ts (routing, static, scheduler)
-  scripts/   init-db, ingest, discover, verify
-public/      the desktop: index.html, css/y2k.css, js/wm.js, js/app.js
-```
-
-Everything is a plain synchronous SQLite call. There is no ORM, no migration tool, and no
-connection pool, because at this size those are all cost and no benefit.
-
----
-
-## Scripts
+### Scripts
 
 | Command | What it does |
 | --- | --- |
@@ -251,25 +243,66 @@ connection pool, because at this size those are all cost and no benefit.
 | `npm run dev` | Same, with `--watch` |
 | `npm run init` | Apply the schema, seed the company watchlist |
 | `npm run ingest` | One sweep from the CLI |
+| `npm run backup` | Write a portable backup (`-- --restore file.json` to read one back) |
 | `npm run discover` | Mine the Simplify feeds for new ATS slugs (`-- --min=N`) |
 | `npm run verify` | Re-probe every watchlist slug (`-- --fix` disables dead ones) |
-| `npm run backup` | Write a portable backup (`-- --restore file.json` to read one back) |
 | `npm run typecheck` | `tsc --noEmit` (requires `npm install`) |
 
----
+### Layout
 
-## Privacy
+```
+src/
+  db/        schema.sql + a thin sync wrapper over node:sqlite
+  ingest/    one module per source, plus normalize.ts (the shared shape)
+  core/      profile, score, tailor, resume, backup
+  server/    api.ts (all logic) + server.ts (routing, static, scheduler)
+  scripts/   init-db, ingest, discover, verify, backup
+public/      the desktop: index.html, css/, js/
+extension/   the Chrome MV3 autofill extension
+```
 
-`profile.json`, `data/` and any backup file you export are gitignored. Your name, email, phone, GPA, and resume
-bullets never leave your machine except in the tailoring request to the Anthropic API,
-which only happens on a job you explicitly click "tailor" on, and only if you set a key.
+Windows: **Job Feed**, **Job detail**, **My Resumes**, **Autofill Sheet**, **Tracker**,
+**Stats**, **Profile**, **Settings**, **Activity**, **About**.
 
----
+Seven themes. `glam` (default), `bubblegum` and `cyber` are the girly Y2K layer — leopard
+print, chrome and holographic gradients, purple/pink/blue — and live in `glam.css`; `98`,
+`xp`, `aero` and `boring` are the classic set in `y2k.css`. The two files don't overlap, so
+editing one can't break the other. No framework, no build, no image files: the leopard
+wallpaper and the mascots are generated SVG.
 
-## Roadmap
+### Why there's nothing to install
 
-- PDF rendering of the tailored resume in your existing layout (today the tailored bullets
-  are a list you copy; the attached PDF is your original, untouched)
+Node 24+ ships three things this leans on: **`node:sqlite`** (a built-in database — no
+Postgres, no account, no connection string), **native TypeScript type-stripping** (`.ts`
+files run directly, no build step), and **built-in `fetch`**. The only dependency in the
+project is the Anthropic SDK, and it's an `optionalDependency` the core app degrades
+cleanly without.
+
+> One consequence: because Node strips types rather than compiling, relative imports use
+> real `.ts` specifiers (`from "../db/db.ts"`), and TS syntax that *isn't* erasable —
+> parameter properties, `enum`, `namespace` — will not run. `tsconfig.json` sets
+> `erasableSyntaxOnly` so `npm run typecheck` catches that.
+
+### Two decisions to leave alone
+
+1. **Autofill, never auto-submit.** LinkedIn/Indeed/Workday ToS prohibit automated
+   submission and detection gets accounts banned. The tool does 100% of the work up to the
+   submit button. Safer, and a better interview story than a bot that silently fires off
+   200 half-wrong applications.
+2. **Sweep every ~10 minutes, not every few seconds.** Jobs post a few times an *hour*.
+   Sub-minute polling just earns a rate-limit ban. The interval is a slider in Settings
+   (floor: 5 min) and the running server re-reads it every tick — no restart.
+
+### Privacy
+
+`profile.json`, `data/` and any exported backup are gitignored. Your name, email, phone,
+GPA and resume bullets never leave your machine except in a tailoring request to the
+Anthropic API — which happens only on a job you explicitly click "tailor" on, and only if
+you set a key.
+
+### Roadmap
+
 - Gmail (readonly) to auto-detect confirmations and rejections and advance the funnel
-- Workday adapter (it's the big remaining source and it has no clean public API)
+- PDF rendering of the tailored resume in your existing layout
+- Workday adapter (the big remaining source; no clean public API)
 - Deadline tracking and a "these close this week" nudge

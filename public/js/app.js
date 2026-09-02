@@ -22,7 +22,13 @@ const ago = (iso) => {
   if (d < 90) return "just now";
   if (d < 5400) return `${Math.round(d / 60)}m ago`;
   if (d < 172800) return `${Math.round(d / 3600)}h ago`;
-  return `${Math.round(d / 86400)}d ago`;
+  const days = Math.round(d / 86400);
+  // "1889d ago" is a number you have to stop and divide. Past two months, say it
+  // in months and years — a posting that old is a fact about the job, not a detail.
+  if (days < 60) return `${days}d ago`;
+  if (days < 365) return `${Math.round(days / 30)}mo ago`;
+  const y = days / 365;
+  return `${y < 10 ? y.toFixed(1).replace(/\.0$/, "") : Math.round(y)}y ago`;
 };
 
 // ============================================================ desktop icons
@@ -67,15 +73,35 @@ document.getElementById("start").onclick = () => {
 };
 
 // ============================================================ job feed
-const FILTERS = { status: "inbox", q: "", role: "all", sort: "fit", minFit: 0, starred: 0, remote: 0 };
+// maxAge defaults to 90 days: boards report when a req first *opened*, and some
+// companies leave one open for years, so an unfiltered feed is mostly fossils.
+const FILTERS = {
+  status: "inbox", q: "", loc: "", role: "all", sort: "fit",
+  minFit: 0, starred: 0, remote: 0, maxAge: 90,
+};
 
 function openFeed() {
   open({
-    id: "feed", title: "Job Feed", icon: "📡", w: 700, h: 520, x: 130, y: 44,
-    render: (b) => {
+    id: "feed", title: "Job Feed", icon: "📡", w: 700, h: 560, x: 130, y: 44,
+    render: async (b) => {
+      // Your profile's locations become the one-click suggestions here.
+      const places = (S.profile ??= await api("/profile").catch(() => null))
+        ?.preferredLocations ?? [];
       b.innerHTML = `
         <div class="toolbar">
           <input type="text" id="fq" placeholder="search title / company…">
+          <input type="text" id="floc" list="locOpts" placeholder="📍 location…"
+                 style="width:130px" value="${esc(FILTERS.loc)}">
+          <datalist id="locOpts">
+            ${[...places, "Remote"].map((l) => `<option value="${esc(l)}">`).join("")}
+          </datalist>
+          <select id="fage">
+            ${Object.entries({ 14: "Past 2 weeks", 30: "Past month", 90: "Past 3 months",
+                               365: "Past year", 0: "Any age" })
+              .map(([v, label]) =>
+                `<option value="${v}"${Number(v) === FILTERS.maxAge ? " selected" : ""}>${label}</option>`)
+              .join("")}
+          </select>
           <select id="fstatus">
             <option value="inbox">Inbox</option>
             <option value="all">All</option>
@@ -109,14 +135,19 @@ function openFeed() {
         b.querySelector(sel).addEventListener(ev, (e) => { FILTERS[key] = get(e); loadJobs(); });
       };
       bind("#fstatus", "status"); bind("#frole", "role"); bind("#fsort", "sort");
+      bind("#fage", "maxAge", "change", (e) => Number(e.target.value));
       bind("#fstar", "starred", "change", (e) => (e.target.checked ? 1 : 0));
       bind("#frem", "remote", "change", (e) => (e.target.checked ? 1 : 0));
 
-      let t;
-      b.querySelector("#fq").addEventListener("input", (e) => {
-        clearTimeout(t);
-        t = setTimeout(() => { FILTERS.q = e.target.value; loadJobs(); }, 220);
-      });
+      const debounce = (sel, key) => {
+        let t;
+        b.querySelector(sel).addEventListener("input", (e) => {
+          clearTimeout(t);
+          t = setTimeout(() => { FILTERS[key] = e.target.value; loadJobs(); }, 220);
+        });
+      };
+      debounce("#fq", "q");
+      debounce("#floc", "loc");
       b.querySelector("#sweepBtn").onclick = sweep;
       loadJobs();
     },
@@ -144,7 +175,8 @@ function renderJobs() {
   if (!box) return;
   if (!S.jobs.length) {
     box.innerHTML = `<div class="empty">${girl("search", "md")}
-      No jobs match. Try <b>All</b>, lower the fit floor in Settings, or hit <b>SWEEP</b>.</div>`;
+      No jobs match. Widen the date range, clear the location,
+      switch to <b>All</b>, or hit <b>SWEEP</b>.</div>`;
     return;
   }
   box.innerHTML = S.jobs.map((j) => {
@@ -547,8 +579,16 @@ function openProfile() {
             ${list("blockedKeywords", "Blocked keywords")}
             <div class="k">Remote OK</div>
             <input type="checkbox" data-k="remoteOk" data-bool="1" ${p.remoteOk ? "checked" : ""}>
+            <div class="k">Locations only</div>
+            <input type="checkbox" data-k="locationStrict" data-bool="1" ${p.locationStrict ? "checked" : ""}>
           </div>
-          <div class="muted" style="margin-top:5px">Comma-separated.</div></fieldset>
+          <div class="muted" style="margin-top:5px">
+            Comma-separated. Locations normally just add points, which is why a
+            great San Francisco role can still out-rank a good New York one.
+            <b>Locations only</b> makes them a wall instead — anything not in your
+            list is hidden. A role posted in several cities still counts if one of
+            them is yours. Re-score after changing this.
+          </div></fieldset>
 
         <fieldset><legend>Voice — for cover letters</legend>
           <textarea data-k="voiceSamples" data-lines="1" rows="5"
@@ -575,7 +615,7 @@ function openProfile() {
           else if (el.dataset.lines) next[k] = el.value.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
           else next[k] = el.value;
         });
-        await api("/profile", { method: "PUT", body: next });
+        S.profile = await api("/profile", { method: "PUT", body: next });
         toast("Profile saved", "Re-score to apply it to existing jobs", "ok");
       };
       b.querySelector("#pRescore").onclick = async () => {

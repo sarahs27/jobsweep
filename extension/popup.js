@@ -71,6 +71,18 @@ $("fill").onclick = async () => {
            <div>${[...new Set(skipped)].slice(0, 12)
              .map((k) => `<span class="pill warn">${esc(k)}</span>`).join("")}</div>`
         : `<div style="margin-top:6px">Nothing left over. Scroll up, check it, submit.</div>`);
+
+    // A filled form is a real state worth recording, distinct from "applied" —
+    // that one stays your click. Only advances from the untouched statuses, so
+    // re-filling something you already sent can't walk the tracker backwards.
+    if (match && ["discovered", "queued", "tailored"].includes(match.status)) {
+      await fetch(`${API}/api/jobs/${match.id}/status`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: "ready_to_apply" }),
+      }).catch(() => {});
+      match.status = "ready_to_apply";
+    }
   } catch (e) {
     $("out").innerHTML = `<div class="pill warn">${esc(e.message)}</div>`;
   } finally {

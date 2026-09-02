@@ -51,6 +51,7 @@ export interface Profile {
   skills: string[];             // matched against the JD text
   preferredLocations: string[]; // "New York", "Remote", "Boston"
   remoteOk: boolean;
+  locationStrict?: boolean;     // hide anything not in preferredLocations outright
   blockedCompanies: string[];
   blockedKeywords: string[];    // e.g. "clearance", "PhD"
 

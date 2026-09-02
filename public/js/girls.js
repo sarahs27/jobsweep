@@ -42,14 +42,34 @@ const FITS = {
  * bottom edge reads as a helmet at small sizes.
  */
 const backHair = `
-<path d="M100 10C68 10 50 32 50 66c0 26-6 52-12 80-4 20-8 36-12 50
-         q8 6 16-4 6 12 14 0 8 12 16 0 8 12 16 2 6 8 12 0 6 8 12 0 8 10 16-2
-         8 12 16 0 6 12 14 0 8 10 16 4-4-14-8-30-12-50-6-28-12-54-12-80
-         0-34-18-56-50-56z" fill="${HAIR}"/>
-<path d="M60 70c-1 30-7 60-14 90-3 13-6 24-8 34q5 3 10-2c3-14 7-28 10-42
-         6-27 10-54 10-80z" fill="${HAIR_HI}"/>
-<path d="M142 74c1 28 5 54 11 80 3 14 7 28 10 42q5 5 10 2c-2-10-5-21-8-34
-         -7-30-13-58-14-88z" fill="${HAIR_HI2}" opacity=".7"/>`;
+<path d="M100 8
+         C66 8 48 32 48 66
+         C48 84 36 98 44 116
+         C52 136 32 150 42 170
+         C52 192 34 202 40 220
+         q8 9 15 0 q8 9 15 0 q8 9 15 0 q7 9 15 0
+         q8 9 15 0 q8 9 15 0 q8 9 15 0 q7 9 15 0
+         C160 202 166 192 158 170
+         C168 150 148 136 156 116
+         C164 98 152 84 152 66
+         C152 32 134 8 100 8 z" fill="${HAIR}"/>
+
+<!-- Chunky highlights, ribboned along the wave rather than drawn as straight
+     stripes — a vertical stripe on a wavy shape reads as a mistake. -->
+<path d="M56 76C56 92 51 102 54 120C57 138 47 148 50 168C52 186 47 194 48 214
+         q6 7 11 0 C58 196 62 188 60 168C57 148 67 138 64 120C61 102 66 92 66 76z"
+      fill="${HAIR_HI}" opacity=".8"/>
+<path d="M144 76C144 92 149 102 146 120C143 138 153 148 150 168
+         C148 186 153 194 152 214 q-6 7-11 0 C142 196 138 188 140 168
+         C143 148 133 138 136 120C139 102 134 92 134 76z"
+      fill="${HAIR_HI2}" opacity=".55"/>
+
+<!-- A couple of wave lines sell "wavy, not pin-straight" at small sizes. More
+     than this and it stops reading as waves and starts reading as locs. -->
+<g fill="none" stroke="${HAIR_HI2}" stroke-width="2.4" stroke-linecap="round" opacity=".4">
+  <path d="M78 116C82 134 72 146 76 164C80 182 72 192 74 210"/>
+  <path d="M122 116C118 134 128 146 124 164C120 182 128 192 126 210"/>
+</g>`;
 
 /** Face, glasses, hoops, fringe. */
 const face = `
@@ -93,28 +113,49 @@ const face = `
 
 /* ------------------------------------------------------------------ bodies */
 
-/** Limbs are stroked with round caps: reads as a tapered arm at any size. */
-const limb = (d, color, w = 15) =>
-  `<path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
-const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="7.5" fill="${SKIN}"/>`;
+/**
+ * Limbs are stroked with round caps: reads as a tapered arm at any size.
+ *
+ * The pale underlay is doing real work — an arm falls across the hair, and a
+ * dark sleeve on near-black hair is invisible. The rim separates it from both
+ * the hair behind and the torso beside it.
+ */
+const limb = (d, color, w = 14) => `
+  <path d="${d}" stroke="#c9a6ff" stroke-width="${w + 4}" stroke-linecap="round" fill="none" opacity=".55"/>
+  <path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+const hand = (x, y) => `
+  <circle cx="${x}" cy="${y}" r="8.4" fill="#c9a6ff" opacity=".55"/>
+  <circle cx="${x}" cy="${y}" r="7" fill="${SKIN}"/>`;
 
-/** Hourglass torso: shoulders out, waist in, hips out again. */
-const torso = (fill, hem = 176) =>
-  `<path d="M68 124q32-12 64 0l4 ${hem - 124}q-36 12-72 0z" fill="${fill}"/>`;
+/**
+ * Hourglass: shoulders 60 wide, waist 36, hips 68. The old version was a
+ * trapezoid that went 64 wide at the shoulder to 68 at the hem — no waist
+ * anywhere in it, which is why she read as a barrel. The waist has to actually
+ * come *in* or the silhouette is a potato at every size.
+ */
+const torso = (fill, hem = 176) => `
+  <path d="M70 124
+           C78 117 122 117 130 124
+           C129 136 119 141 118 150
+           C118 161 131 ${hem - 11} 134 ${hem}
+           C118 ${hem + 7} 82 ${hem + 7} 66 ${hem}
+           C69 ${hem - 11} 82 161 82 150
+           C81 141 71 136 70 124 z" fill="${fill}"/>`;
 
 function bodySweep(c) {
   // Velour tracksuit — tight zip-up on top, loose flared pants below.
   return `
-  <path d="M64 176h72l10 74h-32l-6-52h-16l-6 52H54z" fill="${c.dark}"/>
+  <path d="M66 176C69 200 62 226 53 250h31C89 226 96 208 100 198
+           C104 208 111 226 116 250h31C138 226 131 200 134 176z" fill="${c.dark}"/>
   ${torso(c.main)}
-  ${limb("M74 132q-30 26-24 54", c.dark)}${hand(50, 186)}
-  ${limb("M126 132q30 26 24 54", c.dark)}${hand(150, 186)}
+  ${limb("M74 130C60 144 55 162 55 184", c.dark)}${hand(54, 190)}
+  ${limb("M126 130C140 144 145 162 145 184", c.dark)}${hand(146, 190)}
   <path d="M74 118q26 14 52 0l-4-8q-22 10-44 0z" fill="${c.alt}"/>
-  <rect x="62" y="172" width="76" height="9" rx="4" fill="${c.trim}"/>
+  <rect x="66" y="172" width="68" height="9" rx="4" fill="${c.trim}"/>
   <path d="M100 116v58" stroke="${c.trim}" stroke-width="2.5" opacity=".65"/>
-  <text x="100" y="152" font-size="13" text-anchor="middle" fill="${c.alt}"
+  <text x="100" y="140" font-size="10" text-anchor="middle" fill="${c.alt}"
         font-family="Trebuchet MS, sans-serif" font-weight="bold" letter-spacing="1">JUICY</text>
-  <path d="M52 246h28v8H50zM120 246h28v8h-30z" fill="#2b1533"/>`;
+  <path d="M53 248h31v7H51zM116 248h31v7h-33z" fill="#2b1533"/>`;
 }
 
 function bodySearch(c) {
@@ -124,8 +165,8 @@ function bodySearch(c) {
   <rect x="70" y="196" width="16" height="19" rx="3" fill="${c.dark}"/>
   <rect x="114" y="196" width="16" height="19" rx="3" fill="${c.dark}"/>
   ${torso(c.trim, 174)}
-  ${limb("M74 132q-28 24-22 52", c.main)}${hand(52, 184)}
-  ${limb("M126 130q26-8 30-36", c.main)}
+  ${limb("M74 130C60 144 55 162 56 182", c.main)}${hand(55, 188)}
+  ${limb("M126 130C142 124 152 108 154 92", c.main)}
   <rect x="62" y="170" width="76" height="8" rx="4" fill="${c.alt}"/>
   <g transform="translate(160 80) rotate(22)">
     <circle cx="0" cy="0" r="18" fill="#5bc8ff" fill-opacity=".35" stroke="#eef1ff" stroke-width="5"/>
@@ -140,8 +181,8 @@ function bodyWork(c) {
   return `
   <path d="M66 176h68l6 74H60z" fill="${c.dark}"/>
   ${torso(c.main)}
-  ${limb("M74 134q-28 22-20 50", c.dark)}
-  ${limb("M126 134q28 22 20 50", c.dark)}
+  ${limb("M74 132C60 146 56 162 58 182", c.dark)}
+  ${limb("M126 132C140 146 144 162 142 182", c.dark)}
   <rect x="62" y="172" width="76" height="8" rx="4" fill="${c.alt}"/>
   <path d="M56 196h88l12 36H44z" fill="#c9d4f5"/>
   <path d="M62 200h76l9 28H53z" fill="#1d0f28"/>
@@ -155,8 +196,8 @@ function bodyWin(c) {
   <path d="M74 176q10 8 26 8t26-8l10 34q-36 12-72 0z" fill="${c.trim}"/>
   <path d="M84 210l-4 40h16l2-40zM116 210l4 40h-16l-2-40z" fill="#1d0f28"/>
   ${torso(c.main, 178)}
-  ${limb("M74 132q-28 22-22 50", c.dark)}${hand(52, 182)}
-  ${limb("M126 130q28-12 30-40", c.dark)}
+  ${limb("M74 130C60 144 55 162 56 182", c.dark)}${hand(55, 188)}
+  ${limb("M126 130C142 122 150 106 150 92", c.dark)}
   <path d="M76 120q24 14 48 0" stroke="${c.alt}" stroke-width="3" fill="none"/>
   <path d="M64 176q36 12 72 0" stroke="${c.alt}" stroke-width="4" fill="none"/>
   <g transform="translate(148 86)">

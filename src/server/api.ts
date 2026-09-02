@@ -3,7 +3,7 @@ import { loadProfile, saveProfile, type Profile } from "../core/profile.ts";
 import { runIngest, SUPPORTED_ATS } from "../ingest/index.ts";
 import { tailorResume, writeCoverLetter, buildVoiceCard, saveTailoring, TailorUnavailable } from "../core/tailor.ts";
 import { htmlToText } from "../ingest/normalize.ts";
-import { scoreJob } from "../core/score.ts";
+import { scoreJob, locationAliases, realPlaces } from "../core/score.ts";
 import {
   listResumes, getResumeFile, defaultResume, setDefaultResume, deleteResume,
   saveResume, parseResume, applyParsedToProfile,
@@ -71,6 +71,32 @@ export function listJobs(q: URLSearchParams) {
   if (src && src !== "all") { where.push(`j.source = ?`); params.push(src); }
   if (q.get("starred") === "1") where.push(`a.starred = 1`);
   if (q.get("remote") === "1") where.push(`j.remote = 1`);
+
+  // Location. Comma-separated, matched against every city on the posting, so a
+  // role listed in both NYC and SF shows up under "New York" — you only lose the
+  // ones that are SF-and-nowhere-else. Aliases mean "NYC" finds "New York, NY".
+  const locQ = q.get("loc")?.trim();
+  if (locQ) {
+    const wants = locQ.split(",").map((s) => s.trim()).filter(Boolean).flatMap(locationAliases);
+    if (wants.length) {
+      // glob, not like: the short aliases need word boundaries or "LA" matches
+      // Atlanta and Dallas. Padding with spaces lets the boundary class hit the
+      // start and end of the string too.
+      const ors = wants.map(() => `' ' || lower(j.location) || ' ' glob ?`);
+      params.push(...wants.map((w) => `*[^a-z0-9]${w.toLowerCase()}[^a-z0-9]*`));
+      // "Remote" as a location should also catch rows flagged remote by the feed.
+      if (/remote|anywhere/i.test(locQ)) ors.push(`j.remote = 1`);
+      where.push(`(${ors.join(" or ")})`);
+    }
+  }
+
+  // Age. Boards report when the req first opened, and some sit open for years —
+  // without this the feed is full of 2020 postings nobody is still reading.
+  const maxAge = Number(q.get("maxAge") ?? 0);
+  if (maxAge > 0) {
+    where.push(`julianday('now') - julianday(coalesce(j.posted_at, j.discovered_at)) <= ?`);
+    params.push(maxAge);
+  }
 
   const minFit = Number(q.get("minFit") ?? 0);
   if (minFit > 0) { where.push(`j.fit_score >= ?`); params.push(minFit); }
@@ -484,7 +510,11 @@ export function rescoreAll() {
   const p = requireProfile();
   let changed = 0, dropped = 0;
   for (const j of all(`select * from jobs`)) {
-    const fit = scoreJob({ ...j, roleType: j.role_type, remote: !!j.remote }, p);
+    // The DB is snake_case and scoreJob takes the normalized camelCase shape.
+    // postedAt was missing here, so re-scoring silently dropped the whole
+    // freshness term and a 2020 req kept whatever score it was ingested with.
+    const fit = scoreJob(
+      { ...j, roleType: j.role_type, postedAt: j.posted_at, remote: !!j.remote }, p);
     if (fit.blocked || fit.score < num("minFitScore")) {
       const st = get<{ status: string }>(`select status from applications where job_id = ?`, j.id);
       // Never delete something you've already acted on.
