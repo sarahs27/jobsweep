@@ -70,6 +70,23 @@ create table if not exists profile (
   json text not null
 );
 
+-- Your actual resume files. Sarah keeps two (with and without grad school), so
+-- this is a list, not a single row. `parsed` is the structured profile data
+-- extracted from the PDF; `bytes` is the original, which is what actually gets
+-- attached to applications — an ATS should receive the real thing, not a
+-- re-render of it.
+create table if not exists resumes (
+  id         integer primary key autoincrement,
+  label      text not null unique,      -- "With grad school" / "Standard"
+  filename   text not null,
+  mime       text not null default 'application/pdf',
+  bytes      blob not null,
+  text       text,                      -- extracted plain text, for tailoring
+  parsed     text,                      -- JSON: contact, education, experience, skills
+  is_default integer not null default 0,
+  created_at text not null default (datetime('now'))
+);
+
 create index if not exists idx_jobs_discovered on jobs(discovered_at desc);
 create index if not exists idx_jobs_fit        on jobs(fit_score desc);
 create index if not exists idx_apps_status     on applications(status);

@@ -109,21 +109,74 @@ keywords, security clearance, PhD-required, role-type mismatch, explicit no-spon
 auto-stamped `applied_at`, and an auto-ghost rule that flips anything silent for 21 days
 to `ghosted` so your tracker reflects reality.
 
-**Fills the form.** The Autofill Sheet is every field a typical ATS asks for — name,
-email, school, grad date, work authorization, links, cover letter — click-to-copy, per
-job. (A Chrome extension that types them for you is the obvious next step; see Roadmap.)
+**Fills the form — actually fills it.** The Chrome extension in `extension/` opens on any
+application page, matches the tab to a job in your feed, and types every field it can
+identify: name, email, phone, address, school, degree, grad date, GPA, links, work
+authorization, sponsorship, cover letter — and attaches your resume PDF as a real file
+upload. Filled fields get a purple outline, anything it wasn't confident about gets a pink
+dashed one so you can see at a glance what still needs you. It never touches a submit
+button, and it deliberately leaves the demographic questions blank.
+
+The Autofill Sheet window is still there as the fallback for the ATS nobody has adapted
+yet: the same fields, click-to-copy.
+
+---
+
+## Your resume
+
+Open **My Resumes** and upload the PDF. Keep more than one version — the one with grad
+school and the one without — label them, and pick per application from the extension.
+
+Two things happen with an upload, and they're deliberately separate:
+
+- **The bytes are stored verbatim**, and that exact file is what gets attached to
+  applications. An employer receives the resume you designed, not a re-render of it.
+- **Parse** (optional, needs an API key) reads the PDF with Claude and fills your profile
+  and bullet bank. It only fills fields you left blank — anything you typed yourself wins
+  — and it merges rather than replaces, so a second resume widens the bank instead of
+  overwriting it.
+
+Tailoring then selects from that bank. It never writes a bullet that isn't in your resume.
+
+---
+
+## The extension
+
+```
+chrome://extensions → Developer mode → Load unpacked → pick jobsweep/extension
+```
+
+Leave `npm start` running; the extension talks to it on `localhost:4173`. Open a job
+application, click the JobSweep icon, choose a resume version, hit **Fill this
+application**, then check it over and submit it yourself.
+
+It works by injecting `extension/fill.js`, which identifies fields from everything around
+them (label, `aria-label`, placeholder, `name`, `data-qa`, `data-automation-id`, and up to
+four ancestors) rather than from a per-site selector list, so an ATS it has never seen
+usually still fills. Values are written through the native `value` setter so React's
+controlled inputs actually notice, and the resume is attached via a synthesised
+`DataTransfer` so it looks like a genuine file pick. Anything you already typed is left
+alone.
+
+The server only accepts these requests from `chrome-extension://` origins — a random
+website can't read your profile out of it.
 
 ---
 
 ## The desktop
 
 A real Win98/Y2K window manager: draggable and resizable windows, a taskbar, CRT
-scanlines, a marquee ticker of your top matches, and a hit counter. Four themes — `98`,
-`xp`, `aero`, and `boring` for when you need to actually focus. All of it is hand-written
-CSS and ~1,000 lines of vanilla JS. No framework, no build.
+scanlines, a marquee ticker of your top matches, and a hit counter. All of it is
+hand-written CSS and vanilla JS. No framework, no build, no image files — the leopard
+wallpaper and the mascots are generated SVG.
 
-Windows: **Job Feed**, **Job detail**, **Autofill Sheet**, **Tracker**, **Stats**,
-**Profile**, **Settings**, **Activity**, **About**.
+Seven themes. `glam` (default), `bubblegum` and `cyber` are the girly Y2K layer — leopard
+print, chrome and holographic gradients, purple/pink/blue — and live in `glam.css`;
+`98`, `xp`, `aero` and `boring` are the classic set in `y2k.css`. The two files don't
+overlap, so editing one can't break the other.
+
+Windows: **Job Feed**, **Job detail**, **My Resumes**, **Autofill Sheet**, **Tracker**,
+**Stats**, **Profile**, **Settings**, **Activity**, **About**.
 
 ---
 
@@ -180,8 +233,8 @@ which only happens on a job you explicitly click "tailor" on, and only if you se
 
 ## Roadmap
 
-- Chrome extension that types the autofill sheet into the live form
-- PDF rendering of the tailored resume
+- PDF rendering of the tailored resume in your existing layout (today the tailored bullets
+  are a list you copy; the attached PDF is your original, untouched)
 - Gmail (readonly) to auto-detect confirmations and rejections and advance the funnel
 - Workday adapter (it's the big remaining source and it has no clean public API)
 - Deadline tracking and a "these close this week" nudge

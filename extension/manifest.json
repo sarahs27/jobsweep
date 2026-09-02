@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "JobSweep Autofill",
+  "version": "0.3.0",
+  "description": "Fills job applications from your JobSweep profile. Never submits — that's your click.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "http://localhost:4173/*",
+    "https://*.greenhouse.io/*",
+    "https://*.lever.co/*",
+    "https://*.ashbyhq.com/*",
+    "https://*.smartrecruiters.com/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://*.workday.com/*",
+    "https://*.icims.com/*",
+    "https://*.jobvite.com/*",
+    "https://*.bamboohr.com/*",
+    "https://*.breezy.hr/*",
+    "https://*.workable.com/*",
+    "https://*.rippling.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "JobSweep Autofill",
+    "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+  },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

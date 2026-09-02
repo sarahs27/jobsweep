@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --grape: #6d28d9; --lilac: #b26bff; --bubble: #ff5fa2; --ice: #5bc8ff;
+    --cream: #fff0fa; --ink: #2a0a3d;
+  }
+  body {
+    width: 320px; margin: 0; padding: 0; color: var(--ink);
+    font: 12px/1.45 "Trebuchet MS", Verdana, sans-serif;
+    background: linear-gradient(160deg, #fff0fa, #ede0ff 55%, #dff1ff);
+  }
+  header {
+    padding: 9px 12px; color: #fff; font-weight: 700; letter-spacing: .4px;
+    background: linear-gradient(90deg, var(--grape), var(--bubble) 60%, var(--ice));
+    text-shadow: 0 1px 2px rgba(0,0,0,.35);
+    display: flex; align-items: center; gap: 6px;
+  }
+  main { padding: 11px 12px 13px; }
+  .card {
+    background: rgba(255,255,255,.72); border: 1.5px solid var(--lilac);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 9px;
+    box-shadow: 0 2px 0 rgba(178,107,255,.28);
+  }
+  .co { font-weight: 700; color: var(--grape); }
+  .ti { font-size: 11px; }
+  label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+          letter-spacing: .6px; color: var(--grape); margin: 8px 0 3px; }
+  select {
+    width: 100%; padding: 4px 6px; border-radius: 7px; font: inherit;
+    border: 1.5px solid var(--lilac); background: #fff;
+  }
+  button {
+    width: 100%; padding: 9px; margin-top: 10px; cursor: pointer; font: inherit;
+    font-weight: 700; color: #fff; border: none; border-radius: 999px;
+    background: linear-gradient(90deg, var(--grape), var(--bubble));
+    box-shadow: 0 3px 0 rgba(109,40,217,.4);
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(109,40,217,.4); }
+  button.ghost {
+    background: rgba(255,255,255,.8); color: var(--grape);
+    border: 1.5px solid var(--lilac); box-shadow: 0 2px 0 rgba(178,107,255,.3);
+  }
+  #out { margin-top: 10px; font-size: 11px; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 999px; margin: 2px 3px 0 0;
+          background: #efe0ff; border: 1px solid var(--lilac); font-size: 10px; }
+  .pill.warn { background: #ffe4f1; border-color: var(--bubble); }
+  .muted { color: #7a5c8f; font-size: 10.5px; }
+  a { color: var(--grape); }
+</style>
+</head>
+<body>
+<header><span>♡</span> JobSweep Autofill</header>
+<main>
+  <div class="card" id="job">
+    <div class="muted">checking this page…</div>
+  </div>
+
+  <label for="variant">Resume version</label>
+  <select id="variant"></select>
+
+  <button id="fill">✧ Fill this application</button>
+  <button id="applied" class="ghost">✓ Mark as applied in JobSweep</button>
+
+  <div id="out"></div>
+  <div class="muted" style="margin-top:9px">
+    Purple = filled. Pink dashed = needs you.<br>
+    It never clicks submit. That part's yours.
+  </div>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -28,6 +28,15 @@ export interface Profile {
   github?: string;
   portfolio?: string;
 
+  // --- Extra form fields. Applications ask for these constantly, and every
+  //     one you store here is one you never type again. ---
+  state?: string;
+  zip?: string;
+  country?: string;             // defaults to "United States" when filling
+  discipline?: string;          // major, when a form asks separately from degree
+  pronouns?: string;
+  howHeard?: string;            // "Company website", "LinkedIn", …
+
   // --- Eligibility: used as hard filters, not soft scoring ---
   gradMonth: string;            // "2027-06"
   degree: string;               // "BA Computer Science"

@@ -69,6 +69,17 @@ async function route(req: IncomingMessage, res: ServerResponse) {
   const q = url.searchParams;
   const m = req.method ?? "GET";
 
+  // The autofill extension calls this server from whatever ATS page you're on,
+  // so its requests are cross-origin. Only chrome-extension:// origins are
+  // allowed — a random website must not be able to read your profile.
+  const origin = req.headers.origin;
+  if (origin?.startsWith("chrome-extension://") || origin?.startsWith("moz-extension://")) {
+    res.setHeader("access-control-allow-origin", origin);
+    res.setHeader("access-control-allow-headers", "content-type");
+    res.setHeader("access-control-allow-methods", "GET,POST,PUT,DELETE,OPTIONS");
+  }
+  if (m === "OPTIONS") { res.writeHead(204).end(); return; }
+
   if (!p.startsWith("/api/")) return serveStatic(p, res);
 
   const id = () => {
@@ -85,6 +96,32 @@ async function route(req: IncomingMessage, res: ServerResponse) {
   if (m === "GET" && p === "/api/profile")  return send(res, 200, api.readProfile());
   if (m === "GET" && p === "/api/companies")return send(res, 200, api.listCompanies());
   if (m === "GET" && p === "/api/statuses") return send(res, 200, api.STATUSES);
+  if (m === "GET" && p === "/api/resumes")  return send(res, 200, api.readResumes());
+
+  // --- browser extension ---
+  if (m === "GET" && p === "/api/extension/match")
+    return send(res, 200, api.extensionMatch(q.get("url") ?? ""));
+  if (m === "GET" && p === "/api/extension/payload")
+    return send(res, 200, api.extensionPayload(q.get("url") ?? "", q.get("variant") ?? undefined));
+
+  // --- resume files ---
+  if (m === "GET" && /^\/api\/resumes\/\d+\/file$/.test(p)) {
+    const f = api.getResumeFileOr404(id());
+    res.writeHead(200, {
+      "content-type": f.mime,
+      "content-disposition": `inline; filename="${f.filename.replace(/"/g, "")}"`,
+      "cache-control": "no-store",
+    });
+    return res.end(Buffer.from(f.bytes));
+  }
+  if (m === "POST" && p === "/api/resumes")
+    return send(res, 200, api.uploadResume(await readBody(req)));
+  if (m === "POST" && /^\/api\/resumes\/\d+\/parse$/.test(p))
+    return send(res, 200, await api.parseResumeInto(id(), !!(await readBody(req)).overwrite));
+  if (m === "POST" && /^\/api\/resumes\/\d+\/default$/.test(p))
+    return send(res, 200, api.makeDefaultResume(id()));
+  if (m === "DELETE" && /^\/api\/resumes\/\d+$/.test(p))
+    return send(res, 200, api.removeResume(id()));
   if (m === "GET" && /^\/api\/jobs\/\d+$/.test(p))          return send(res, 200, api.getJob(id()));
   if (m === "GET" && /^\/api\/jobs\/\d+\/autofill$/.test(p))return send(res, 200, api.autofillPayload(id()));
   if (m === "POST" && /^\/api\/jobs\/\d+\/hydrate$/.test(p))return send(res, 200, await api.hydrate(id()));

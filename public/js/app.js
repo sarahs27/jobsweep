@@ -1,11 +1,24 @@
 import { open, closeWin, getBody, isOpen, focusWin, toast, api, esc } from "./wm.js";
+import { girl, mountDecor } from "./girls.js";
 
 const S = { jobs: [], sel: null, stats: null, settings: {}, statuses: [] };
 
 const fitClass = (n) => (n >= 70 ? "hi" : n >= 45 ? "md" : "lo");
+/**
+ * SQLite writes bare "2026-09-02 19:52:46" (UTC, no marker); the boards send
+ * proper ISO with an offset. Blindly appending "Z" to the latter produced
+ * "…+00:00Z", an invalid date, and every row read "NaNd ago".
+ */
+const toDate = (iso) => {
+  const s = iso.replace(" ", "T");
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(s) ? s : s + "Z");
+};
+
 const ago = (iso) => {
   if (!iso) return "—";
-  const d = (Date.now() - new Date(iso.replace(" ", "T") + (iso.includes("Z") ? "" : "Z")).getTime()) / 1000;
+  const t = toDate(iso).getTime();
+  if (!Number.isFinite(t)) return "—";
+  const d = (Date.now() - t) / 1000;
   if (d < 90) return "just now";
   if (d < 5400) return `${Math.round(d / 60)}m ago`;
   if (d < 172800) return `${Math.round(d / 3600)}h ago`;
@@ -16,6 +29,7 @@ const ago = (iso) => {
 const ICONS = [
   { id: "feed", icon: "📡", label: "Job Feed", open: openFeed },
   { id: "tracker", icon: "🗂️", label: "Tracker", open: openTracker },
+  { id: "resumes", icon: "📎", label: "My Resumes", open: openResumes },
   { id: "stats", icon: "📊", label: "Stats.exe", open: openStats },
   { id: "profile", icon: "👤", label: "Profile", open: openProfile },
   { id: "settings", icon: "⚙️", label: "Settings", open: openSettings },
@@ -30,8 +44,10 @@ function buildIcons() {
     const b = document.createElement("button");
     b.className = "dicon";
     b.innerHTML = `<span class="g">${i.icon}</span>${esc(i.label)}`;
-    b.ondblclick = i.open;
-    b.onclick = (e) => { if (e.detail === 1) setTimeout(() => {}, 0); };
+    // Single click, because this is a web page and nobody double-clicks one.
+    // (The old handler was dblclick-only, so the icons did nothing at all.)
+    b.onclick = () => i.open();
+    b.ondblclick = (e) => e.preventDefault();
     box.appendChild(b);
   }
 }
@@ -127,12 +143,12 @@ function renderJobs() {
   const box = getBody("feed")?.querySelector("#joblist");
   if (!box) return;
   if (!S.jobs.length) {
-    box.innerHTML = `<div class="empty"><span class="g">🕸️</span>
+    box.innerHTML = `<div class="empty">${girl("search", "md")}
       No jobs match. Try <b>All</b>, lower the fit floor in Settings, or hit <b>SWEEP</b>.</div>`;
     return;
   }
   box.innerHTML = S.jobs.map((j) => {
-    const fresh = j.discovered_at && (Date.now() - new Date(j.discovered_at.replace(" ", "T") + "Z")) < 864e5;
+    const fresh = j.discovered_at && (Date.now() - toDate(j.discovered_at)) < 864e5;
     return `
     <div class="jobrow${S.sel === j.id ? " sel" : ""}" data-id="${j.id}">
       <div class="fit ${fitClass(j.fit_score)}">${j.fit_score}</div>
@@ -299,6 +315,112 @@ async function openAutofill(id) {
   }
 }
 
+// ============================================================ my resumes
+//
+// This is where your resume goes in. The PDF you upload is stored byte-for-byte
+// and is what the extension attaches to applications — an employer gets the
+// resume you actually designed, not our re-render of it. Parsing is separate:
+// it reads the PDF into your profile and bullet bank so tailoring has material.
+
+function openResumes() {
+  open({
+    id: "resumes", title: "My Resumes", icon: "📎", w: 560, h: 520,
+    render: renderResumes,
+  });
+}
+
+async function renderResumes(b) {
+  b.innerHTML = `<div class="loading">${girl("search", "md")}▓▒░ loading…</div>`;
+  let list = [];
+  try { list = await api("/resumes"); } catch (e) {
+    b.innerHTML = `<div class="empty">✘ ${esc(e.message)}</div>`; return;
+  }
+
+  b.innerHTML = `
+    <fieldset><legend>Upload a version</legend>
+      <div class="row">
+        <input type="text" id="rLabel" placeholder="e.g. With grad school" style="flex:1">
+        <input type="file" id="rFile" accept=".pdf,.txt,application/pdf,text/plain">
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="rUp" class="primary">⬆ Upload</button>
+        <span class="muted">PDF or plain text, up to 8 MB.</span>
+      </div>
+      <div class="muted" style="margin-top:5px">
+        Keep both of yours here — the one with grad school and the one without —
+        and pick per application in the browser extension.</div>
+    </fieldset>
+
+    ${list.length ? `<table>
+      <tr><th>Default</th><th>Version</th><th>File</th><th>Parsed</th><th></th></tr>
+      ${list.map((r) => `<tr>
+        <td><input type="radio" name="rdef" data-def="${r.id}" ${r.is_default ? "checked" : ""}></td>
+        <td><b>${esc(r.label)}</b></td>
+        <td><a href="/api/resumes/${r.id}/file" target="_blank" rel="noopener">${esc(r.filename)}</a></td>
+        <td>${r.parsed ? `<span class="pill">yes</span>` : `<span class="muted">no</span>`}</td>
+        <td style="white-space:nowrap">
+          <button data-parse="${r.id}">✨ Parse</button>
+          <button data-del="${r.id}">✕</button></td>
+      </tr>`).join("")}
+    </table>` : `<div class="empty">${girl("search", "md")}
+      No resume yet. Upload one above and JobSweep can fill it into applications for you.</div>`}
+
+    <div id="rOut"></div>
+    <div class="hr"></div>
+    <div class="muted">
+      <b>Parse</b> reads the PDF with Claude and fills any blank profile fields plus your
+      bullet bank. It never overwrites something you typed yourself, and it never
+      invents a bullet that isn't in the document.</div>`;
+
+  b.querySelector("#rUp").onclick = async () => {
+    const label = b.querySelector("#rLabel").value.trim();
+    const file = b.querySelector("#rFile").files[0];
+    if (!label) return toast("Name it first", "e.g. “With grad school”", "err");
+    if (!file) return toast("Pick a file", "", "err");
+    try {
+      const data = await new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result).split(",")[1]);
+        fr.onerror = () => rej(new Error("couldn't read that file"));
+        fr.readAsDataURL(file);
+      });
+      await api("/resumes", { method: "POST", body: { label, filename: file.name, data } });
+      toast("Resume saved", label, "ok");
+      renderResumes(b);
+    } catch (e) { toast("Upload failed", e.message, "err"); }
+  };
+
+  b.querySelectorAll("[data-def]").forEach((el) => el.addEventListener("change", async () => {
+    await api(`/resumes/${el.dataset.def}/default`, { method: "POST" });
+    toast("Default set", "", "ok");
+  }));
+
+  b.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", async () => {
+    await api(`/resumes/${el.dataset.del}`, { method: "DELETE" });
+    renderResumes(b);
+  }));
+
+  b.querySelectorAll("[data-parse]").forEach((el) => el.addEventListener("click", async () => {
+    const out = b.querySelector("#rOut");
+    out.innerHTML = `<div class="progress"><div class="b"></div></div>
+      <div class="muted" style="margin-top:4px">${girl("work", "sm")}Reading your resume… (~20–40s)</div>`;
+    try {
+      const r = await api(`/resumes/${el.dataset.parse}/parse`, { method: "POST" });
+      const p = r.parsed ?? {};
+      const bullets = [...(p.experience ?? []), ...(p.projects ?? [])]
+        .reduce((n, x) => n + (x.bullets?.length ?? 0), 0);
+      out.innerHTML = `<fieldset><legend>Parsed</legend>
+        Found ${(p.experience ?? []).length} roles, ${(p.projects ?? []).length} projects,
+        ${bullets} bullets and ${(p.skills ?? []).length} skills.
+        Blank profile fields have been filled — open <b>Profile</b> to check them.</fieldset>`;
+      toast("Resume parsed", `${bullets} bullets added to your bank`, "ok");
+      renderResumes(b);
+    } catch (e) {
+      out.innerHTML = `<fieldset><legend>⚠ Couldn't parse</legend>${esc(e.message)}</fieldset>`;
+    }
+  }));
+}
+
 // ============================================================ tracker
 function openTracker() {
   open({
@@ -307,7 +429,7 @@ function openTracker() {
       b.innerHTML = `<div class="loading">▓▒░</div>`;
       const active = (await api(`/jobs?status=tracked&limit=500&sort=new`)).jobs;
       if (!active.length) {
-        b.innerHTML = `<div class="empty"><span class="g">🗂️</span>
+        b.innerHTML = `<div class="empty">${girl("win", "md")}
           Nothing tracked yet. Open a job and move it to <b>ready_to_apply</b> or <b>applied</b>.</div>`;
         return;
       }
@@ -497,13 +619,27 @@ function openSettings() {
           <div class="kv">
             <div class="k">Theme</div>
             <select data-s="theme">
-              ${["98", "xp", "aero", "boring"].map((t) =>
-                `<option value="${t}"${st.theme === t ? " selected" : ""}>${
-                  { 98: "Windows 98", xp: "Windows XP", aero: "Frutiger Aero", boring: "Boring (focus mode)" }[t]
-                }</option>`).join("")}
+              ${Object.entries({
+                glam: "Glam ✧ purple leopard",
+                bubblegum: "Bubblegum ✧ pink leopard",
+                cyber: "Cyber ✧ electric blue",
+                98: "Windows 98",
+                xp: "Windows XP",
+                aero: "Frutiger Aero",
+                boring: "Boring (focus mode)",
+              }).map(([t, label]) =>
+                `<option value="${t}"${st.theme === t ? " selected" : ""}>${label}</option>`).join("")}
             </select>
             <div class="k">CRT scanlines</div>
             <input type="checkbox" data-s="crt" data-bool="1" ${st.crt === "1" ? "checked" : ""}>
+            <div class="k">Mascot &amp; butterflies</div>
+            <input type="checkbox" data-s="mascot" data-bool="1" ${st.mascot === "1" ? "checked" : ""}>
+            <div class="k">Marquee speed (px/sec)</div>
+            <input type="number" min="10" max="200" step="5" data-s="marqueeSpeed"
+                   value="${esc(st.marqueeSpeed)}">
+          </div>
+          <div class="muted" style="margin-top:5px">
+            Lower marquee speed = slower and easier to read. Hovering the bar pauses it.
           </div></fieldset>
 
         <fieldset><legend>Watchlist — ${companies.length} boards</legend>
@@ -568,7 +704,7 @@ function openActivity() {
             <td style="width:90px"><span class="pill">${esc(e.kind)}</span></td>
             <td>${e.company ? `<b>${esc(e.company)}</b> ` : ""}${esc(e.detail || "")}</td>
           </tr>`).join("")}</table>`
-        : `<div class="empty">Nothing yet.</div>`;
+        : `<div class="empty">${girl("work", "md")}Nothing yet.</div>`;
     },
   });
 }
@@ -576,11 +712,11 @@ function openActivity() {
 // ============================================================ about
 function openAbout() {
   open({
-    id: "about", title: "About JobSweep", icon: "💿", w: 400, h: 330,
+    id: "about", title: "About JobSweep", icon: "💿", w: 420, h: 420,
     render: (b) => {
       b.innerHTML = `
         <div style="text-align:center;padding:8px">
-          <div style="font-size:44px">💿</div>
+          ${girl("sweep", "md")}
           <h2 style="margin:4px 0">JobSweep v0.2</h2>
           <div class="muted">an early-career job aggregator<br>that refuses to auto-submit</div>
         </div>
@@ -619,16 +755,32 @@ async function sweep() {
   }
 }
 
-function pushMarquee(jobs) {
+/**
+ * The old marquee used a fixed 42s animation, so a long list of matches flew
+ * past unreadably. Duration is now derived from the actual pixel width at a
+ * constant, readable speed — long lists scroll for longer, not faster.
+ * Hover pauses it (see .marquee-bar:hover in the CSS).
+ */
+function setMarquee(html) {
   const t = document.getElementById("marqueeTrack");
-  const items = jobs.slice(0, 25).map((j) => `[${j.fit}] ${j.company} — ${j.title}`);
-  t.innerHTML = items.join(`<span class="sep">◆</span>`) || "no new roles";
+  t.innerHTML = html;
+  const pxPerSec = Number(S.settings.marqueeSpeed) || 45;
+  const distance = t.scrollWidth + t.parentElement.clientWidth;
+  t.style.animationDuration = `${Math.max(12, distance / pxPerSec)}s`;
+}
+
+function pushMarquee(jobs) {
+  const items = jobs.slice(0, 25).map((j) => `♡ [${j.fit}] ${j.company} — ${j.title}`);
+  setMarquee(items.join(`<span class="sep">✦</span>`) || "no new roles");
 }
 
 // ============================================================ boot
 function applyTheme() {
-  document.body.dataset.theme = S.settings.theme ?? "98";
+  document.body.dataset.theme = S.settings.theme ?? "glam";
   document.body.dataset.crt = S.settings.crt ?? "1";
+  document.body.dataset.mascot = S.settings.mascot ?? "1";
+  // Re-time the marquee in place, so a speed change takes effect without a reload.
+  setMarquee(document.getElementById("marqueeTrack").innerHTML);
 }
 
 function tickClock() {
@@ -639,6 +791,7 @@ function tickClock() {
 
 async function boot() {
   buildIcons();
+  mountDecor();
   tickClock();
   setInterval(tickClock, 20_000);
   try {
@@ -649,9 +802,8 @@ async function boot() {
   openFeed();
   await refreshStats();
 
-  const top = S.jobs.slice(0, 25).map((j) => `[${j.fit_score}] ${j.company} — ${j.title}`);
-  document.getElementById("marqueeTrack").innerHTML =
-    top.join(`<span class="sep">◆</span>`) || "no jobs yet — hit SWEEP to start";
+  const top = S.jobs.slice(0, 25).map((j) => `♡ [${j.fit_score}] ${j.company} — ${j.title}`);
+  setMarquee(top.join(`<span class="sep">✦</span>`) || "no jobs yet — hit SWEEP to start");
 
   // Poll for background sweeps started by the scheduler.
   setInterval(async () => {

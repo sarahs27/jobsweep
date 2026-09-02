@@ -39,10 +39,12 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   minFitScore: "35",
   autoArchiveBelow: "20",
   ghostAfterDays: "21",
-  theme: "98",
+  theme: "glam",
   crt: "1",
   sound: "1",
   cursorTrail: "0",
+  mascot: "1",
+  marqueeSpeed: "45",          // pixels per second — lower is slower/readable
 };
 
 export function getSetting(key: string): string {

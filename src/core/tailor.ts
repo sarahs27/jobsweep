@@ -29,16 +29,19 @@ async function client() {
   }
 }
 
-async function ask(system: string, user: string, maxTokens = 4000): Promise<string> {
+async function send(system: string, content: any, maxTokens: number): Promise<string> {
   const c = await client();
-  const res = await c.messages.create({
+  // Streamed: resume parsing can run long enough to trip the non-streaming
+  // request timeout on a dense two-page PDF.
+  const stream = c.messages.stream({
     model: MODEL,
     max_tokens: maxTokens,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium" },
     system,
-    messages: [{ role: "user", content: user }],
+    messages: [{ role: "user", content }],
   });
+  const res = await stream.finalMessage();
   if (res.stop_reason === "refusal") {
     throw new Error(`Model declined: ${res.stop_details?.explanation ?? "no reason given"}`);
   }
@@ -47,6 +50,23 @@ async function ask(system: string, user: string, maxTokens = 4000): Promise<stri
     .map((b: any) => b.text)
     .join("")
     .trim();
+}
+
+export async function ask(system: string, user: string, maxTokens = 4000): Promise<string> {
+  return send(system, user, maxTokens);
+}
+
+/** Same, but hands Claude a PDF to read directly — no local text extraction. */
+export async function askWithPdf(
+  system: string,
+  base64Pdf: string,
+  instruction: string,
+  maxTokens = 8000,
+): Promise<string> {
+  return send(system, [
+    { type: "document", source: { type: "base64", media_type: "application/pdf", data: base64Pdf } },
+    { type: "text", text: instruction },
+  ], maxTokens);
 }
 
 /** Pull the first JSON object/array out of a response, tolerating code fences. */

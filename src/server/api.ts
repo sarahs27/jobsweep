@@ -4,6 +4,10 @@ import { runIngest, SUPPORTED_ATS } from "../ingest/index.ts";
 import { tailorResume, writeCoverLetter, buildVoiceCard, saveTailoring, TailorUnavailable } from "../core/tailor.ts";
 import { htmlToText } from "../ingest/normalize.ts";
 import { scoreJob } from "../core/score.ts";
+import {
+  listResumes, getResumeFile, defaultResume, setDefaultResume, deleteResume,
+  saveResume, parseResume, applyParsedToProfile,
+} from "../core/resume.ts";
 
 export const STATUSES = [
   "discovered", "queued", "tailored", "ready_to_apply", "applied",
@@ -281,6 +285,133 @@ export function autofillPayload(jobId: number) {
     },
     resume: job.resume_json,
   };
+}
+
+// --- browser extension ------------------------------------------------------
+// The extension is the thing that actually fills the form. It needs to know
+// which job a tab is, and it needs the resume bytes to attach.
+
+/** Match a browser tab to a job in the feed. ATS URLs carry a stable id. */
+export function matchByUrl(rawUrl: string) {
+  let u: URL;
+  try { u = new URL(rawUrl); } catch { return null; }
+
+  // Exact first, then host+path (query strings differ between the board link
+  // and the application page), then the ATS job id anywhere in the URL.
+  const exact = get<any>(
+    `select j.*, a.status from jobs j join applications a on a.job_id = j.id
+      where j.url = ?`, rawUrl);
+  if (exact) return jobRow(exact);
+
+  const stem = `${u.origin}${u.pathname}`.replace(/\/(apply|application)\/?$/, "");
+  const byStem = get<any>(
+    `select j.*, a.status from jobs j join applications a on a.job_id = j.id
+      where j.url like ? limit 1`, `${stem}%`);
+  if (byStem) return jobRow(byStem);
+
+  const id = rawUrl.match(/(?:gh_jid=|\/jobs?\/|\/postings?\/[^/]+\/)([0-9a-f-]{6,})/i)?.[1];
+  if (id) {
+    const byId = get<any>(
+      `select j.*, a.status from jobs j join applications a on a.job_id = j.id
+        where j.url like ? limit 1`, `%${id}%`);
+    if (byId) return jobRow(byId);
+  }
+  return null;
+}
+
+export function extensionMatch(rawUrl: string) {
+  const job = matchByUrl(rawUrl);
+  return {
+    job: job && {
+      id: job.id, company: job.company, title: job.title,
+      fit_score: job.fit_score, status: job.status,
+    },
+    variants: listResumes().map((r) => ({ id: String(r.id), label: r.label })),
+  };
+}
+
+/**
+ * Everything the content script needs in one payload: profile fields, the
+ * tailored cover letter if this job has one, and the resume as a data URL so
+ * it can be turned back into a real File and attached to the form's upload.
+ */
+export function extensionPayload(rawUrl: string, variantId?: string) {
+  const p = requireProfile();
+  const job = matchByUrl(rawUrl);
+
+  const chosen = variantId ? Number(variantId) : defaultResume()?.id;
+  const file = chosen ? getResumeFile(chosen) : undefined;
+
+  return {
+    job: job && { id: job.id, company: job.company, title: job.title },
+    fields: {
+      first_name: p.firstName,
+      last_name: p.lastName,
+      full_name: `${p.firstName} ${p.lastName}`,
+      email: p.email,
+      phone: p.phone,
+      location: p.location,
+      state: p.state ?? "",
+      zip: p.zip ?? "",
+      country: p.country ?? "United States",
+      linkedin: p.linkedin ?? "",
+      github: p.github ?? "",
+      website: p.portfolio ?? "",
+      school: p.school,
+      degree: p.degree,
+      discipline: p.discipline ?? "Computer Science",
+      graduation: p.gradMonth,
+      gpa: p.gpa ?? "",
+      pronouns: p.pronouns ?? "",
+      how_heard: p.howHeard ?? "",
+      work_authorized: p.workAuthorized ? "Yes" : "No",
+      requires_sponsorship: p.needsSponsorship ? "Yes" : "No",
+      cover_letter: job?.cover_letter ?? "",
+    },
+    resume: file && {
+      filename: file.filename,
+      dataUrl: `data:${file.mime};base64,${Buffer.from(file.bytes).toString("base64")}`,
+    },
+  };
+}
+
+// --- resumes ----------------------------------------------------------------
+
+export function readResumes() {
+  return listResumes();
+}
+
+export function uploadResume(body: any) {
+  const label = String(body?.label ?? "").trim();
+  const filename = String(body?.filename ?? "resume.pdf").trim();
+  const b64 = String(body?.data ?? "");
+  if (!label) throw new HttpError(400, "a label is required (e.g. \"With grad school\")");
+  if (!b64) throw new HttpError(400, "no file data");
+
+  const bytes = Buffer.from(b64.replace(/^data:[^,]*,/, ""), "base64");
+  if (!bytes.length) throw new HttpError(400, "file was empty");
+  if (bytes.length > 8_000_000) throw new HttpError(413, "resume larger than 8 MB");
+
+  const mime = /\.pdf$/i.test(filename) ? "application/pdf"
+    : /\.txt$/i.test(filename) ? "text/plain"
+    : String(body?.mime ?? "application/pdf");
+
+  return saveResume(label, filename, mime, bytes);
+}
+
+export function getResumeFileOr404(id: number) {
+  const f = getResumeFile(id);
+  if (!f) throw new HttpError(404, "resume not found");
+  return f;
+}
+
+export function makeDefaultResume(id: number) { return setDefaultResume(id); }
+export function removeResume(id: number) { return deleteResume(id); }
+
+export async function parseResumeInto(id: number, overwrite: boolean) {
+  const parsed = await parseResume(id);
+  const profile = applyParsedToProfile(parsed, overwrite);
+  return { parsed, profile };
 }
 
 // --- settings / profile / companies ----------------------------------------
