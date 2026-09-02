@@ -1,18 +1,30 @@
-import "dotenv/config";
-import { readFile } from "node:fs/promises";
-import pg from "pg";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { db, ROOT, run, all, logEvent } from "../db/db.ts";
+import { loadProfile } from "../core/profile.ts";
 
-const { Pool } = pg;
-
-async function main() {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  const schema = await readFile(new URL("../db/schema.sql", import.meta.url), "utf8");
-  await pool.query(schema);
-  console.log("Schema applied.");
-  await pool.end();
+function seedCompanies() {
+  const raw = JSON.parse(readFileSync(join(ROOT, "companies.json"), "utf8"));
+  let n = 0;
+  for (const c of raw.companies ?? []) {
+    const res = run(
+      `insert into companies (name, ats, slug) values (?, ?, ?)
+       on conflict(ats, slug) do nothing`,
+      c.name, c.ats, c.slug,
+    );
+    if (res.changes) n++;
+  }
+  return n;
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+db(); // applies schema.sql
+const added = seedCompanies();
+const total = all(`select 1 from companies`).length;
+const profile = loadProfile();
+
+logEvent("ingest_run", "database initialised");
+
+console.log(`✔ schema applied`);
+console.log(`✔ watchlist: ${added} added, ${total} total`);
+console.log(profile ? `✔ profile loaded for ${profile.firstName} ${profile.lastName}` : `! no profile.json yet — copy profile.example.json`);
+console.log(`\nNext:  npm run ingest   then   npm start`);

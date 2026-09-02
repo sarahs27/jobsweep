@@ -1,0 +1,91 @@
+{
+  "_note": "Copy to profile.json and edit — or edit it live in the UI under Profile.exe. profile.json is gitignored so your personal details never hit GitHub.",
+
+  "firstName": "Sarah",
+  "lastName": "Parigela",
+  "email": "you@gmail.com",
+  "phone": "",
+  "location": "Hanover, NH",
+  "linkedin": "",
+  "github": "",
+  "portfolio": "",
+
+  "gradMonth": "2027-06",
+  "degree": "BA Computer Science",
+  "school": "Dartmouth College",
+  "gpa": "",
+  "workAuthorized": true,
+  "needsSponsorship": false,
+
+  "roleTypes": ["intern", "new_grad"],
+  "targetTitles": [
+    "software engineer",
+    "software engineering intern",
+    "swe",
+    "backend engineer",
+    "full stack",
+    "infrastructure engineer",
+    "data engineer",
+    "machine learning engineer",
+    "product engineer"
+  ],
+  "skills": [
+    "typescript", "javascript", "react", "node", "python", "go", "java",
+    "sql", "postgres", "distributed systems", "kubernetes", "docker",
+    "aws", "gcp", "rest api", "graphql", "git", "ci/cd", "testing"
+  ],
+  "preferredLocations": ["new york", "boston", "san francisco", "seattle", "remote"],
+  "remoteOk": true,
+  "blockedCompanies": [],
+  "blockedKeywords": ["security clearance", "phd required"],
+
+  "experience": [
+    {
+      "org": "Example Corp",
+      "role": "Software Engineering Intern",
+      "dates": "Jun 2026 – Aug 2026",
+      "location": "Remote",
+      "bullets": [
+        {
+          "id": "ex1-a",
+          "text": "Built a REST service in Go handling 2M requests/day, cutting p99 latency from 800ms to 120ms.",
+          "tags": ["go", "backend", "performance", "rest api"]
+        },
+        {
+          "id": "ex1-b",
+          "text": "Migrated CI from Jenkins to GitHub Actions, reducing average build time 14min → 4min.",
+          "tags": ["ci/cd", "devops", "github actions"]
+        },
+        {
+          "id": "ex1-c",
+          "text": "Added integration test coverage for the billing path, catching 3 production bugs pre-release.",
+          "tags": ["testing", "quality"]
+        }
+      ]
+    }
+  ],
+
+  "projects": [
+    {
+      "org": "JobSweep",
+      "role": "Personal Project",
+      "dates": "2026",
+      "bullets": [
+        {
+          "id": "pr1-a",
+          "text": "Built a zero-dependency job aggregator in TypeScript polling 6 public ATS APIs, deduping ~20k listings into a scored feed.",
+          "tags": ["typescript", "node", "sqlite", "api"]
+        },
+        {
+          "id": "pr1-b",
+          "text": "Designed a transparent scoring model with hard eligibility filters and attributable per-point reasons surfaced in the UI.",
+          "tags": ["algorithms", "product"]
+        }
+      ]
+    }
+  ],
+
+  "voiceSamples": [
+    "Paste 3-5 paragraphs of your own writing here — a cover letter you liked, a good Slack message, part of an essay. JobSweep distills these into a voice card so generated cover letters sound like you and not like a language model."
+  ]
+}

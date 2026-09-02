@@ -1,21 +1,26 @@
 {
   "name": "jobsweep",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Y2K job application aggregator + resume/cover-letter tailoring MVP",
-  "scripts": {
-    "db:init": "tsx src/scripts/init-db.ts",
-    "ingest": "tsx src/scripts/ingest.ts"
+  "description": "Y2K job application aggregator — finds early-career roles, scores them against your profile, tailors your resume, and fills the forms. You click submit.",
+  "engines": {
+    "node": ">=24"
   },
-  "dependencies": {
-    "dotenv": "^16.4.5",
-    "pg": "^8.12.0"
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server/server.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/server/server.ts",
+    "init": "node --env-file-if-exists=.env src/scripts/init-db.ts",
+    "ingest": "node --env-file-if-exists=.env src/scripts/ingest.ts",
+    "discover": "node --env-file-if-exists=.env src/scripts/discover.ts",
+    "verify": "node --env-file-if-exists=.env src/scripts/verify.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.123.0"
   },
   "devDependencies": {
-    "@types/node": "^20.14.0",
-    "@types/pg": "^8.11.6",
-    "tsx": "^4.16.0",
-    "typescript": "^5.5.0"
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0"
   }
 }

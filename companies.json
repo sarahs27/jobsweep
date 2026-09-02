@@ -1,12 +1,1415 @@
 {
-  "_note": "slug = the company's board token in its ATS URL. VERIFY each before trusting: Greenhouse -> https://boards.greenhouse.io/<slug> , Lever -> https://jobs.lever.co/<slug>. This is a tiny seed — grow it to 200-500 companies you'd actually work at. Great sources to scrape slugs from: github.com/SimplifyJobs/New-Grad-Positions and github.com/SimplifyJobs/Summer2026-Internships.",
+  "_note": "Every slug here was live-verified (HTTP 200 + at least one open posting) at build time. Slugs rot as companies switch ATS: run `npm run verify` to re-check, and `npm run discover` to auto-harvest fresh slugs from the SimplifyJobs feed URLs. Edit this list in the UI under Settings -> Watchlist.",
   "companies": [
-    { "name": "Databricks", "ats": "greenhouse", "slug": "databricks" },
-    { "name": "Figma", "ats": "greenhouse", "slug": "figma" },
-    { "name": "Ramp", "ats": "greenhouse", "slug": "ramp" },
-    { "name": "Airtable", "ats": "greenhouse", "slug": "airtable" },
-    { "name": "Coinbase", "ats": "greenhouse", "slug": "coinbase" },
-    { "name": "Plaid", "ats": "greenhouse", "slug": "plaid" },
-    { "name": "Netlify", "ats": "lever", "slug": "netlify" }
+    {
+      "name": "Cohere",
+      "ats": "ashby",
+      "slug": "cohere"
+    },
+    {
+      "name": "Linear",
+      "ats": "ashby",
+      "slug": "linear"
+    },
+    {
+      "name": "Modal",
+      "ats": "ashby",
+      "slug": "modal"
+    },
+    {
+      "name": "OpenAI",
+      "ats": "ashby",
+      "slug": "openai"
+    },
+    {
+      "name": "Perplexity",
+      "ats": "ashby",
+      "slug": "perplexity"
+    },
+    {
+      "name": "Ramp",
+      "ats": "ashby",
+      "slug": "ramp"
+    },
+    {
+      "name": "Replit",
+      "ats": "ashby",
+      "slug": "replit"
+    },
+    {
+      "name": "Sierra",
+      "ats": "ashby",
+      "slug": "sierra"
+    },
+    {
+      "name": "Vanta",
+      "ats": "ashby",
+      "slug": "vanta"
+    },
+    {
+      "name": "Affirm",
+      "ats": "greenhouse",
+      "slug": "affirm"
+    },
+    {
+      "name": "Airbnb",
+      "ats": "greenhouse",
+      "slug": "airbnb"
+    },
+    {
+      "name": "Airtable",
+      "ats": "greenhouse",
+      "slug": "airtable"
+    },
+    {
+      "name": "Amplitude",
+      "ats": "greenhouse",
+      "slug": "amplitude"
+    },
+    {
+      "name": "Anthropic",
+      "ats": "greenhouse",
+      "slug": "anthropic"
+    },
+    {
+      "name": "Asana",
+      "ats": "greenhouse",
+      "slug": "asana"
+    },
+    {
+      "name": "Block",
+      "ats": "greenhouse",
+      "slug": "block"
+    },
+    {
+      "name": "Brex",
+      "ats": "greenhouse",
+      "slug": "brex"
+    },
+    {
+      "name": "Carta",
+      "ats": "greenhouse",
+      "slug": "carta"
+    },
+    {
+      "name": "Chime",
+      "ats": "greenhouse",
+      "slug": "chime"
+    },
+    {
+      "name": "Cloudflare",
+      "ats": "greenhouse",
+      "slug": "cloudflare"
+    },
+    {
+      "name": "Coinbase",
+      "ats": "greenhouse",
+      "slug": "coinbase"
+    },
+    {
+      "name": "Databricks",
+      "ats": "greenhouse",
+      "slug": "databricks"
+    },
+    {
+      "name": "Datadog",
+      "ats": "greenhouse",
+      "slug": "datadog"
+    },
+    {
+      "name": "Discord",
+      "ats": "greenhouse",
+      "slug": "discord"
+    },
+    {
+      "name": "Dropbox",
+      "ats": "greenhouse",
+      "slug": "dropbox"
+    },
+    {
+      "name": "DRW",
+      "ats": "greenhouse",
+      "slug": "drweng"
+    },
+    {
+      "name": "Duolingo",
+      "ats": "greenhouse",
+      "slug": "duolingo"
+    },
+    {
+      "name": "Elastic",
+      "ats": "greenhouse",
+      "slug": "elastic"
+    },
+    {
+      "name": "Epic Games",
+      "ats": "greenhouse",
+      "slug": "epicgames"
+    },
+    {
+      "name": "Figma",
+      "ats": "greenhouse",
+      "slug": "figma"
+    },
+    {
+      "name": "Flexport",
+      "ats": "greenhouse",
+      "slug": "flexport"
+    },
+    {
+      "name": "GitLab",
+      "ats": "greenhouse",
+      "slug": "gitlab"
+    },
+    {
+      "name": "Gusto",
+      "ats": "greenhouse",
+      "slug": "gusto"
+    },
+    {
+      "name": "IMC",
+      "ats": "greenhouse",
+      "slug": "imc"
+    },
+    {
+      "name": "Instacart",
+      "ats": "greenhouse",
+      "slug": "instacart"
+    },
+    {
+      "name": "Jane Street",
+      "ats": "greenhouse",
+      "slug": "janestreet"
+    },
+    {
+      "name": "Jump Trading",
+      "ats": "greenhouse",
+      "slug": "jumptrading"
+    },
+    {
+      "name": "Klaviyo",
+      "ats": "greenhouse",
+      "slug": "klaviyo"
+    },
+    {
+      "name": "LaunchDarkly",
+      "ats": "greenhouse",
+      "slug": "launchdarkly"
+    },
+    {
+      "name": "Lyft",
+      "ats": "greenhouse",
+      "slug": "lyft"
+    },
+    {
+      "name": "MongoDB",
+      "ats": "greenhouse",
+      "slug": "mongodb"
+    },
+    {
+      "name": "Nuro",
+      "ats": "greenhouse",
+      "slug": "nuro"
+    },
+    {
+      "name": "Okta",
+      "ats": "greenhouse",
+      "slug": "okta"
+    },
+    {
+      "name": "Oscar Health",
+      "ats": "greenhouse",
+      "slug": "oscar"
+    },
+    {
+      "name": "PagerDuty",
+      "ats": "greenhouse",
+      "slug": "pagerduty"
+    },
+    {
+      "name": "Peloton",
+      "ats": "greenhouse",
+      "slug": "peloton"
+    },
+    {
+      "name": "Pinterest",
+      "ats": "greenhouse",
+      "slug": "pinterest"
+    },
+    {
+      "name": "Point72",
+      "ats": "greenhouse",
+      "slug": "point72"
+    },
+    {
+      "name": "Reddit",
+      "ats": "greenhouse",
+      "slug": "reddit"
+    },
+    {
+      "name": "Riot Games",
+      "ats": "greenhouse",
+      "slug": "riotgames"
+    },
+    {
+      "name": "Robinhood",
+      "ats": "greenhouse",
+      "slug": "robinhood"
+    },
+    {
+      "name": "Roblox",
+      "ats": "greenhouse",
+      "slug": "roblox"
+    },
+    {
+      "name": "Samsara",
+      "ats": "greenhouse",
+      "slug": "samsara"
+    },
+    {
+      "name": "Scale AI",
+      "ats": "greenhouse",
+      "slug": "scaleai"
+    },
+    {
+      "name": "SpaceX",
+      "ats": "greenhouse",
+      "slug": "spacex"
+    },
+    {
+      "name": "Squarespace",
+      "ats": "greenhouse",
+      "slug": "squarespace"
+    },
+    {
+      "name": "Stripe",
+      "ats": "greenhouse",
+      "slug": "stripe"
+    },
+    {
+      "name": "Toast",
+      "ats": "greenhouse",
+      "slug": "toast"
+    },
+    {
+      "name": "Twilio",
+      "ats": "greenhouse",
+      "slug": "twilio"
+    },
+    {
+      "name": "Verkada",
+      "ats": "greenhouse",
+      "slug": "verkada"
+    },
+    {
+      "name": "Waymo",
+      "ats": "greenhouse",
+      "slug": "waymo"
+    },
+    {
+      "name": "Webflow",
+      "ats": "greenhouse",
+      "slug": "webflow"
+    },
+    {
+      "name": "Acceldata",
+      "ats": "lever",
+      "slug": "acceldata"
+    },
+    {
+      "name": "Agile Defense",
+      "ats": "lever",
+      "slug": "agile-defense"
+    },
+    {
+      "name": "Alertus Technologies",
+      "ats": "lever",
+      "slug": "alertus"
+    },
+    {
+      "name": "Analytic Partners",
+      "ats": "lever",
+      "slug": "analyticpartners"
+    },
+    {
+      "name": "AnaVation",
+      "ats": "lever",
+      "slug": "anavationllc"
+    },
+    {
+      "name": "Artera",
+      "ats": "lever",
+      "slug": "artera-2"
+    },
+    {
+      "name": "Belvedere Trading",
+      "ats": "lever",
+      "slug": "belvederetrading"
+    },
+    {
+      "name": "Bluesight",
+      "ats": "lever",
+      "slug": "bluesight"
+    },
+    {
+      "name": "Boson Ai",
+      "ats": "lever",
+      "slug": "bosonai"
+    },
+    {
+      "name": "CALSTART",
+      "ats": "lever",
+      "slug": "calstart"
+    },
+    {
+      "name": "Catalist",
+      "ats": "lever",
+      "slug": "catalist"
+    },
+    {
+      "name": "CCT",
+      "ats": "lever",
+      "slug": "casino-cash-trac"
+    },
+    {
+      "name": "Cloudforce",
+      "ats": "lever",
+      "slug": "go-cloudforce"
+    },
+    {
+      "name": "Cologix",
+      "ats": "lever",
+      "slug": "cologix"
+    },
+    {
+      "name": "Crest Industries",
+      "ats": "lever",
+      "slug": "crestoperations"
+    },
+    {
+      "name": "CrowdGen by Appen",
+      "ats": "lever",
+      "slug": "appen"
+    },
+    {
+      "name": "Datalab USA",
+      "ats": "lever",
+      "slug": "datalabusa"
+    },
+    {
+      "name": "Diversified Automation",
+      "ats": "lever",
+      "slug": "diversified-automation"
+    },
+    {
+      "name": "Elk Valley Resources",
+      "ats": "lever",
+      "slug": "evr"
+    },
+    {
+      "name": "EV Realty",
+      "ats": "lever",
+      "slug": "evrealty-us"
+    },
+    {
+      "name": "Fluxergy",
+      "ats": "lever",
+      "slug": "fluxergy-2"
+    },
+    {
+      "name": "Global Lending Services",
+      "ats": "lever",
+      "slug": "glsllc"
+    },
+    {
+      "name": "GMO",
+      "ats": "lever",
+      "slug": "gmo"
+    },
+    {
+      "name": "Hatch IT",
+      "ats": "lever",
+      "slug": "hatchit"
+    },
+    {
+      "name": "Hermeus",
+      "ats": "lever",
+      "slug": "hermeus"
+    },
+    {
+      "name": "hhaexchange",
+      "ats": "lever",
+      "slug": "hhaexchange"
+    },
+    {
+      "name": "Hive",
+      "ats": "lever",
+      "slug": "hive"
+    },
+    {
+      "name": "Hot Topic",
+      "ats": "lever",
+      "slug": "hottopic"
+    },
+    {
+      "name": "InfraServices",
+      "ats": "lever",
+      "slug": "infraservices"
+    },
+    {
+      "name": "Institute of Foundation Models",
+      "ats": "lever",
+      "slug": "ifm-us"
+    },
+    {
+      "name": "Intropic",
+      "ats": "lever",
+      "slug": "intropic"
+    },
+    {
+      "name": "Istari Digital",
+      "ats": "lever",
+      "slug": "istaridigital.ai"
+    },
+    {
+      "name": "Kepler Communications",
+      "ats": "lever",
+      "slug": "kepler"
+    },
+    {
+      "name": "Level99 Entertainment",
+      "ats": "lever",
+      "slug": "level99"
+    },
+    {
+      "name": "Lumotive",
+      "ats": "lever",
+      "slug": "lumotive"
+    },
+    {
+      "name": "Machina Labs",
+      "ats": "lever",
+      "slug": "MachinaLabs"
+    },
+    {
+      "name": "Major League Baseball",
+      "ats": "lever",
+      "slug": "redsox"
+    },
+    {
+      "name": "MARGO",
+      "ats": "lever",
+      "slug": "margo-group"
+    },
+    {
+      "name": "Mulligan Funding",
+      "ats": "lever",
+      "slug": "mulliganfunding"
+    },
+    {
+      "name": "Multiply Labs",
+      "ats": "lever",
+      "slug": "multiplylabs"
+    },
+    {
+      "name": "Nomagic",
+      "ats": "lever",
+      "slug": "Nomagic"
+    },
+    {
+      "name": "Omni Design Technologies",
+      "ats": "lever",
+      "slug": "omnidesigntech"
+    },
+    {
+      "name": "OptionMetrics",
+      "ats": "lever",
+      "slug": "optionmetrics"
+    },
+    {
+      "name": "Orb Aerospace",
+      "ats": "lever",
+      "slug": "orbaerospace"
+    },
+    {
+      "name": "Palantir",
+      "ats": "lever",
+      "slug": "palantir"
+    },
+    {
+      "name": "Parkdepot",
+      "ats": "lever",
+      "slug": "salesdemo-jr"
+    },
+    {
+      "name": "Penta Group",
+      "ats": "lever",
+      "slug": "pentagrp"
+    },
+    {
+      "name": "PlusAI",
+      "ats": "lever",
+      "slug": "plus-2"
+    },
+    {
+      "name": "PointClickCare",
+      "ats": "lever",
+      "slug": "pointclickcare"
+    },
+    {
+      "name": "Rainmaker",
+      "ats": "lever",
+      "slug": "make-rain"
+    },
+    {
+      "name": "Revenue Analytics",
+      "ats": "lever",
+      "slug": "revenueanalytics"
+    },
+    {
+      "name": "RWS",
+      "ats": "lever",
+      "slug": "rws"
+    },
+    {
+      "name": "Schmidt Sciences",
+      "ats": "lever",
+      "slug": "schmidt-entities"
+    },
+    {
+      "name": "ShyftLabs",
+      "ats": "lever",
+      "slug": "shyftlabs"
+    },
+    {
+      "name": "Skillcloud HCM Solutions",
+      "ats": "lever",
+      "slug": "skillcloudhcm"
+    },
+    {
+      "name": "SoloPulse",
+      "ats": "lever",
+      "slug": "solopulseco"
+    },
+    {
+      "name": "Spotify",
+      "ats": "lever",
+      "slug": "spotify"
+    },
+    {
+      "name": "Spry Methods",
+      "ats": "lever",
+      "slug": "sprymethods"
+    },
+    {
+      "name": "SteerBridge",
+      "ats": "lever",
+      "slug": "steerbridge"
+    },
+    {
+      "name": "SugarCRM",
+      "ats": "lever",
+      "slug": "sugarcrm"
+    },
+    {
+      "name": "Synergy ECP",
+      "ats": "lever",
+      "slug": "synergyecp"
+    },
+    {
+      "name": "Tangram Interiors",
+      "ats": "lever",
+      "slug": "tangraminteriors"
+    },
+    {
+      "name": "Tevora",
+      "ats": "lever",
+      "slug": "tevora"
+    },
+    {
+      "name": "The Information Lab",
+      "ats": "lever",
+      "slug": "theinformationlab"
+    },
+    {
+      "name": "Thea Energy",
+      "ats": "lever",
+      "slug": "thea.energy"
+    },
+    {
+      "name": "Thrive Causemetics",
+      "ats": "lever",
+      "slug": "thrivecausemetics"
+    },
+    {
+      "name": "Toyota Research Institute",
+      "ats": "lever",
+      "slug": "tri"
+    },
+    {
+      "name": "TSMG",
+      "ats": "lever",
+      "slug": "tsmg"
+    },
+    {
+      "name": "UntilLabs",
+      "ats": "lever",
+      "slug": "until"
+    },
+    {
+      "name": "Upscale AI",
+      "ats": "lever",
+      "slug": "upscale-ai"
+    },
+    {
+      "name": "Veeva Systems",
+      "ats": "lever",
+      "slug": "veeva"
+    },
+    {
+      "name": "Voltus",
+      "ats": "lever",
+      "slug": "voltus"
+    },
+    {
+      "name": "Welo Global",
+      "ats": "lever",
+      "slug": "weloglobal"
+    },
+    {
+      "name": "WeRide",
+      "ats": "lever",
+      "slug": "weride"
+    },
+    {
+      "name": "Wing Assistant",
+      "ats": "lever",
+      "slug": "getwingapp"
+    },
+    {
+      "name": "Wintermute",
+      "ats": "lever",
+      "slug": "wintermute-trading"
+    },
+    {
+      "name": "WISEcode",
+      "ats": "lever",
+      "slug": "wisecode"
+    },
+    {
+      "name": "Woven",
+      "ats": "lever",
+      "slug": "woven-by-toyota"
+    },
+    {
+      "name": "Xpansiv",
+      "ats": "lever",
+      "slug": "Xpansiv%20"
+    },
+    {
+      "name": "Xsolla",
+      "ats": "lever",
+      "slug": "xsolla"
+    },
+    {
+      "name": "Zoox",
+      "ats": "lever",
+      "slug": "zoox"
+    },
+    {
+      "name": "Zopa",
+      "ats": "lever",
+      "slug": "zopa"
+    },
+    {
+      "name": "3S Business Corporation",
+      "ats": "smartrecruiters",
+      "slug": "3SBusinessCorporationInc1"
+    },
+    {
+      "name": "9to9 Software Solutions",
+      "ats": "smartrecruiters",
+      "slug": "9to9SoftwareSolutionsLLC"
+    },
+    {
+      "name": "AbbVie",
+      "ats": "smartrecruiters",
+      "slug": "AbbVie"
+    },
+    {
+      "name": "Absolute Facility Solutions",
+      "ats": "smartrecruiters",
+      "slug": "AbsoluteFacilitySolutionsLLC"
+    },
+    {
+      "name": "Accenture",
+      "ats": "smartrecruiters",
+      "slug": "AccentureFederalServices"
+    },
+    {
+      "name": "Acumen Solutions",
+      "ats": "smartrecruiters",
+      "slug": "AcumenSolutions"
+    },
+    {
+      "name": "ADGA Group Consultants",
+      "ats": "smartrecruiters",
+      "slug": "ADGAGroupConsultantsInc1"
+    },
+    {
+      "name": "AECOM",
+      "ats": "smartrecruiters",
+      "slug": "AECOM2"
+    },
+    {
+      "name": "AeroVect",
+      "ats": "smartrecruiters",
+      "slug": "AeroVect"
+    },
+    {
+      "name": "Alpha Nexus Group",
+      "ats": "smartrecruiters",
+      "slug": "AlphaNexusGroup"
+    },
+    {
+      "name": "Alto-Shaam",
+      "ats": "smartrecruiters",
+      "slug": "Alto-Shaam"
+    },
+    {
+      "name": "AmNet Services",
+      "ats": "smartrecruiters",
+      "slug": "AmNetServicesInc"
+    },
+    {
+      "name": "Arista Networks",
+      "ats": "smartrecruiters",
+      "slug": "AristaNetworks"
+    },
+    {
+      "name": "Atria Group",
+      "ats": "smartrecruiters",
+      "slug": "AtriaGroupLLC"
+    },
+    {
+      "name": "Avery Dennison",
+      "ats": "smartrecruiters",
+      "slug": "AveryDennison"
+    },
+    {
+      "name": "Barkback",
+      "ats": "smartrecruiters",
+      "slug": "barkbackLlc"
+    },
+    {
+      "name": "BCforward",
+      "ats": "smartrecruiters",
+      "slug": "BCforward3"
+    },
+    {
+      "name": "Bertelsmann",
+      "ats": "smartrecruiters",
+      "slug": "Bertelsmann-Jobs"
+    },
+    {
+      "name": "bet365",
+      "ats": "smartrecruiters",
+      "slug": "Bet3651"
+    },
+    {
+      "name": "Beta Soft Systems",
+      "ats": "smartrecruiters",
+      "slug": "BetaSoftSystems3"
+    },
+    {
+      "name": "BlinqLABS",
+      "ats": "smartrecruiters",
+      "slug": "Blinqlabs"
+    },
+    {
+      "name": "Bosch",
+      "ats": "smartrecruiters",
+      "slug": "BoschGroup"
+    },
+    {
+      "name": "Boston Engineering",
+      "ats": "smartrecruiters",
+      "slug": "BostonEngineeringCorporation"
+    },
+    {
+      "name": "Boyd Gaming",
+      "ats": "smartrecruiters",
+      "slug": "BoydGaming"
+    },
+    {
+      "name": "CACI",
+      "ats": "smartrecruiters",
+      "slug": "NextCenturyCorporation"
+    },
+    {
+      "name": "Canva",
+      "ats": "smartrecruiters",
+      "slug": "Canva"
+    },
+    {
+      "name": "CapTech Consulting",
+      "ats": "smartrecruiters",
+      "slug": "CapTechConsulting"
+    },
+    {
+      "name": "City and County of San Francisco",
+      "ats": "smartrecruiters",
+      "slug": "CityAndCountyOfSanFrancisco1"
+    },
+    {
+      "name": "Clinical Ink",
+      "ats": "smartrecruiters",
+      "slug": "ClinicalInk"
+    },
+    {
+      "name": "Codeage",
+      "ats": "smartrecruiters",
+      "slug": "Codeage"
+    },
+    {
+      "name": "Colliers",
+      "ats": "smartrecruiters",
+      "slug": "ColliersInternationalEMEA"
+    },
+    {
+      "name": "CoServe Global Solutions",
+      "ats": "smartrecruiters",
+      "slug": "CoServeGlobalSolutions"
+    },
+    {
+      "name": "CROSSMARK",
+      "ats": "smartrecruiters",
+      "slug": "CROSSMARK1"
+    },
+    {
+      "name": "Crown Innovations",
+      "ats": "smartrecruiters",
+      "slug": "CrownInnovationsInc"
+    },
+    {
+      "name": "Culina Group",
+      "ats": "smartrecruiters",
+      "slug": "CulinaGroup1"
+    },
+    {
+      "name": "Deegit",
+      "ats": "smartrecruiters",
+      "slug": "DeegitInc3"
+    },
+    {
+      "name": "DellFor Technologies",
+      "ats": "smartrecruiters",
+      "slug": "DellforTechnologies"
+    },
+    {
+      "name": "Diesel Laptops",
+      "ats": "smartrecruiters",
+      "slug": "DieselLaptops"
+    },
+    {
+      "name": "Domino's",
+      "ats": "smartrecruiters",
+      "slug": "Dominos"
+    },
+    {
+      "name": "Dunn Solutions Group",
+      "ats": "smartrecruiters",
+      "slug": "DunnSolutionsGroup"
+    },
+    {
+      "name": "Encephalo Investments",
+      "ats": "smartrecruiters",
+      "slug": "EncephaloInvestments"
+    },
+    {
+      "name": "ERPA",
+      "ats": "smartrecruiters",
+      "slug": "ERPAnalysts1"
+    },
+    {
+      "name": "Eurofins",
+      "ats": "smartrecruiters",
+      "slug": "Eurofins"
+    },
+    {
+      "name": "EVERSANA",
+      "ats": "smartrecruiters",
+      "slug": "EVERSANA1"
+    },
+    {
+      "name": "Fannie Mae",
+      "ats": "smartrecruiters",
+      "slug": "FannieMae1SB"
+    },
+    {
+      "name": "Felix Magazine",
+      "ats": "smartrecruiters",
+      "slug": "LuxeMediaLLC"
+    },
+    {
+      "name": "General Dynamics UK",
+      "ats": "smartrecruiters",
+      "slug": "GDMSI"
+    },
+    {
+      "name": "Hardin Design",
+      "ats": "smartrecruiters",
+      "slug": "HardinDesign"
+    },
+    {
+      "name": "Horizon Technologies",
+      "ats": "smartrecruiters",
+      "slug": "HorizonTechnologiesInc"
+    },
+    {
+      "name": "HSSSoft",
+      "ats": "smartrecruiters",
+      "slug": "HSSSoft"
+    },
+    {
+      "name": "Huck Adventures",
+      "ats": "smartrecruiters",
+      "slug": "HuckAdventures"
+    },
+    {
+      "name": "Idexcel",
+      "ats": "smartrecruiters",
+      "slug": "Idexcel3"
+    },
+    {
+      "name": "iFLIP4",
+      "ats": "smartrecruiters",
+      "slug": "iFLIP4"
+    },
+    {
+      "name": "Inbulks",
+      "ats": "smartrecruiters",
+      "slug": "InbulksCorp"
+    },
+    {
+      "name": "InfiniteQuant",
+      "ats": "smartrecruiters",
+      "slug": "InfiniteQuant"
+    },
+    {
+      "name": "Infojini",
+      "ats": "smartrecruiters",
+      "slug": "InfojiniInc1"
+    },
+    {
+      "name": "Insilico Logix",
+      "ats": "smartrecruiters",
+      "slug": "InsilicoLogix"
+    },
+    {
+      "name": "Interco",
+      "ats": "smartrecruiters",
+      "slug": "Interco"
+    },
+    {
+      "name": "Intuitive Surgical",
+      "ats": "smartrecruiters",
+      "slug": "Intuitive"
+    },
+    {
+      "name": "ISAAC Instruments",
+      "ats": "smartrecruiters",
+      "slug": "ISAACInstruments"
+    },
+    {
+      "name": "Iteris",
+      "ats": "smartrecruiters",
+      "slug": "TrafficCast"
+    },
+    {
+      "name": "Jobs for Humanity",
+      "ats": "smartrecruiters",
+      "slug": "JobsForHumanity"
+    },
+    {
+      "name": "Kanshe Infotech",
+      "ats": "smartrecruiters",
+      "slug": "Learnkwikcom"
+    },
+    {
+      "name": "Kite Ping",
+      "ats": "smartrecruiters",
+      "slug": "KitePing"
+    },
+    {
+      "name": "KOSTAL Group",
+      "ats": "smartrecruiters",
+      "slug": "KOSTALGroup"
+    },
+    {
+      "name": "Lawrence Livermore National Laboratory (LLNL)",
+      "ats": "smartrecruiters",
+      "slug": "LLNL"
+    },
+    {
+      "name": "LAXIR",
+      "ats": "smartrecruiters",
+      "slug": "Laxir1"
+    },
+    {
+      "name": "Legal & General",
+      "ats": "smartrecruiters",
+      "slug": "LegalAndGeneral"
+    },
+    {
+      "name": "Loram",
+      "ats": "smartrecruiters",
+      "slug": "Loram1"
+    },
+    {
+      "name": "Léger",
+      "ats": "smartrecruiters",
+      "slug": "Leger2"
+    },
+    {
+      "name": "Mapjects",
+      "ats": "smartrecruiters",
+      "slug": "Mapjectscom"
+    },
+    {
+      "name": "Marlabs",
+      "ats": "smartrecruiters",
+      "slug": "MarlabsInc1"
+    },
+    {
+      "name": "Merative",
+      "ats": "smartrecruiters",
+      "slug": "TruvenHealthAnalyticsanIBMCompany"
+    },
+    {
+      "name": "Mesotech International",
+      "ats": "smartrecruiters",
+      "slug": "MesotechInternationalInc"
+    },
+    {
+      "name": "Mission Critical Group",
+      "ats": "smartrecruiters",
+      "slug": "MissionCriticalGroup"
+    },
+    {
+      "name": "Myriad Genetics",
+      "ats": "smartrecruiters",
+      "slug": "MyriadGenetics1"
+    },
+    {
+      "name": "National Software Management",
+      "ats": "smartrecruiters",
+      "slug": "NationalSoftwareManagement1"
+    },
+    {
+      "name": "North Star Staffing Solutions",
+      "ats": "smartrecruiters",
+      "slug": "NorthStarStaffingSolutions1"
+    },
+    {
+      "name": "Northwestern Mutual",
+      "ats": "smartrecruiters",
+      "slug": "NorthwesternMutual"
+    },
+    {
+      "name": "Presidency Solutions",
+      "ats": "smartrecruiters",
+      "slug": "PresidencySolutions1"
+    },
+    {
+      "name": "Procom",
+      "ats": "smartrecruiters",
+      "slug": "ProcomServices"
+    },
+    {
+      "name": "Procom",
+      "ats": "smartrecruiters",
+      "slug": "ProcomConsultantsGroup"
+    },
+    {
+      "name": "Proforest",
+      "ats": "smartrecruiters",
+      "slug": "Proforest"
+    },
+    {
+      "name": "Prosidian Consulting",
+      "ats": "smartrecruiters",
+      "slug": "prosidianconsulting"
+    },
+    {
+      "name": "Proximate Technologies",
+      "ats": "smartrecruiters",
+      "slug": "ProximateTechnologiesInc1"
+    },
+    {
+      "name": "QualityAI",
+      "ats": "smartrecruiters",
+      "slug": "QANALYSTSLLC2"
+    },
+    {
+      "name": "Quantix SCS",
+      "ats": "smartrecruiters",
+      "slug": "Quantix"
+    },
+    {
+      "name": "Radius Limited",
+      "ats": "smartrecruiters",
+      "slug": "RadiusLimited"
+    },
+    {
+      "name": "Red Bull",
+      "ats": "smartrecruiters",
+      "slug": "RedBull"
+    },
+    {
+      "name": "RegDesk",
+      "ats": "smartrecruiters",
+      "slug": "RegDeskInc"
+    },
+    {
+      "name": "Renesas Electronics",
+      "ats": "smartrecruiters",
+      "slug": "RenesasElectronics"
+    },
+    {
+      "name": "RESPEC",
+      "ats": "smartrecruiters",
+      "slug": "RESPECInc"
+    },
+    {
+      "name": "Retail Information Systems",
+      "ats": "smartrecruiters",
+      "slug": "RetailInformationSystems"
+    },
+    {
+      "name": "SA Technologies",
+      "ats": "smartrecruiters",
+      "slug": "SATechnologiesInc4"
+    },
+    {
+      "name": "Sajix",
+      "ats": "smartrecruiters",
+      "slug": "SajixSoftwareSolutionPrivateLimited"
+    },
+    {
+      "name": "Sandisk",
+      "ats": "smartrecruiters",
+      "slug": "Sandisk"
+    },
+    {
+      "name": "Saxon Global",
+      "ats": "smartrecruiters",
+      "slug": "SaxonGlobal"
+    },
+    {
+      "name": "Sensiple",
+      "ats": "smartrecruiters",
+      "slug": "EProInc"
+    },
+    {
+      "name": "ServiceNow",
+      "ats": "smartrecruiters",
+      "slug": "ServiceNow"
+    },
+    {
+      "name": "Shawbrook",
+      "ats": "smartrecruiters",
+      "slug": "Shawbrook"
+    },
+    {
+      "name": "SightCall",
+      "ats": "smartrecruiters",
+      "slug": "SightCall"
+    },
+    {
+      "name": "Sigla",
+      "ats": "smartrecruiters",
+      "slug": "SiglaLLC"
+    },
+    {
+      "name": "Sika",
+      "ats": "smartrecruiters",
+      "slug": "SikaAG"
+    },
+    {
+      "name": "Smarter Agent",
+      "ats": "smartrecruiters",
+      "slug": "SmarterAgent"
+    },
+    {
+      "name": "Smiths Detection",
+      "ats": "smartrecruiters",
+      "slug": "SmithsGroup2"
+    },
+    {
+      "name": "SOCOTEC Global",
+      "ats": "smartrecruiters",
+      "slug": "Socotec"
+    },
+    {
+      "name": "SOCOTEC UK & Ireland",
+      "ats": "smartrecruiters",
+      "slug": "SOCOTECUKIreland"
+    },
+    {
+      "name": "Software Quality Experts",
+      "ats": "smartrecruiters",
+      "slug": "SQexpetsLLC"
+    },
+    {
+      "name": "Sopra Steria",
+      "ats": "smartrecruiters",
+      "slug": "SopraSteria1"
+    },
+    {
+      "name": "SOSi",
+      "ats": "smartrecruiters",
+      "slug": "SOSi1"
+    },
+    {
+      "name": "SourceDirect Talent",
+      "ats": "smartrecruiters",
+      "slug": "SourceDirectTalent"
+    },
+    {
+      "name": "SteelEye",
+      "ats": "smartrecruiters",
+      "slug": "SteelEye"
+    },
+    {
+      "name": "STEM Xpert",
+      "ats": "smartrecruiters",
+      "slug": "StemXpert1"
+    },
+    {
+      "name": "Sutherland",
+      "ats": "smartrecruiters",
+      "slug": "Sutherland"
+    },
+    {
+      "name": "Symphony",
+      "ats": "smartrecruiters",
+      "slug": "SymphonyCorp1"
+    },
+    {
+      "name": "Syngenta Group",
+      "ats": "smartrecruiters",
+      "slug": "SyngentaGroup"
+    },
+    {
+      "name": "System Canada Technologies",
+      "ats": "smartrecruiters",
+      "slug": "systemCanadaTechnologies"
+    },
+    {
+      "name": "Tech Tammina",
+      "ats": "smartrecruiters",
+      "slug": "TecTammina"
+    },
+    {
+      "name": "Tenergy",
+      "ats": "smartrecruiters",
+      "slug": "Tenergy"
+    },
+    {
+      "name": "Testing Xperts",
+      "ats": "smartrecruiters",
+      "slug": "TestingXperts"
+    },
+    {
+      "name": "TOMRA",
+      "ats": "smartrecruiters",
+      "slug": "Tomra"
+    },
+    {
+      "name": "TTP",
+      "ats": "smartrecruiters",
+      "slug": "TTP1"
+    },
+    {
+      "name": "United Franchise Group",
+      "ats": "smartrecruiters",
+      "slug": "UnitedFranchiseGroup"
+    },
+    {
+      "name": "University Health Network",
+      "ats": "smartrecruiters",
+      "slug": "UniversityHealthNetwork"
+    },
+    {
+      "name": "Valeo Foods",
+      "ats": "smartrecruiters",
+      "slug": "ValeoFoods"
+    },
+    {
+      "name": "Versant",
+      "ats": "smartrecruiters",
+      "slug": "Versant3"
+    },
+    {
+      "name": "Version 1",
+      "ats": "smartrecruiters",
+      "slug": "Version1"
+    },
+    {
+      "name": "VWH Capital Management",
+      "ats": "smartrecruiters",
+      "slug": "VWHCapitalManagementLP"
+    },
+    {
+      "name": "Wabash Valley Power Alliance",
+      "ats": "smartrecruiters",
+      "slug": "WabashValleyPowerAlliance"
+    },
+    {
+      "name": "Wabtec",
+      "ats": "smartrecruiters",
+      "slug": "Wabtec"
+    },
+    {
+      "name": "Wavestone",
+      "ats": "smartrecruiters",
+      "slug": "Wavestone1"
+    },
+    {
+      "name": "Wellmark",
+      "ats": "smartrecruiters",
+      "slug": "WellmarkInc"
+    },
+    {
+      "name": "Western Digital",
+      "ats": "smartrecruiters",
+      "slug": "WesternDigital"
+    },
+    {
+      "name": "Williams Racing",
+      "ats": "smartrecruiters",
+      "slug": "WilliamsRacing"
+    },
+    {
+      "name": "Winsupply",
+      "ats": "smartrecruiters",
+      "slug": "Winsupply1"
+    },
+    {
+      "name": "Worldwide TechServices",
+      "ats": "smartrecruiters",
+      "slug": "WorldwideTechServices"
+    },
+    {
+      "name": "Zoomifier",
+      "ats": "smartrecruiters",
+      "slug": "CustomShow"
+    },
+    {
+      "name": "Zoro",
+      "ats": "smartrecruiters",
+      "slug": "Zoro"
+    }
   ]
 }
