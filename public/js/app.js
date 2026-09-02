@@ -661,6 +661,20 @@ function openSettings() {
             <code>npm run discover</code> auto-adds boards from the Simplify feeds ·
             <code>npm run verify -- --fix</code> disables dead ones.</div></fieldset>
 
+        <fieldset><legend>Move to another machine</legend>
+          <div class="row">
+            <button id="bkExp">💾 Export backup</button>
+            <button id="bkImp">📂 Import backup</button>
+            <input type="file" id="bkFile" accept="application/json,.json" hidden>
+          </div>
+          <div class="muted" style="margin-top:5px">
+            The repo carries the code; this carries <b>you</b> — profile, resume files,
+            settings, and every application you're tracking. The 3,000 discovered jobs
+            aren't in it; a sweep rebuilds those in about two minutes.
+            Importing merges, and the newer edit wins, so it's safe to run twice.
+          </div>
+          <div id="bkOut" style="margin-top:6px"></div></fieldset>
+
         <button id="sSave" class="primary">💾 Save settings</button>`;
 
       b.querySelector("#sSave").onclick = async () => {
@@ -671,6 +685,33 @@ function openSettings() {
         S.settings = await api("/settings", { method: "PUT", body: patch });
         applyTheme();
         toast("Settings saved", "", "ok");
+      };
+      // A plain navigation, not fetch — the server sends content-disposition, so
+      // the browser writes the file to Downloads instead of us building a blob.
+      b.querySelector("#bkExp").onclick = () => {
+        location.href = "/api/backup";
+        toast("Backup exported", "Check your Downloads folder", "ok");
+      };
+      const bkFile = b.querySelector("#bkFile");
+      b.querySelector("#bkImp").onclick = () => bkFile.click();
+      bkFile.onchange = async () => {
+        const f = bkFile.files?.[0];
+        if (!f) return;
+        const out = b.querySelector("#bkOut");
+        out.innerHTML = `<div class="loading">▓▒░ restoring…</div>`;
+        try {
+          const r = await api("/restore", { method: "POST", body: JSON.parse(await f.text()) });
+          out.innerHTML = `<fieldset><legend>Restored</legend>
+            ${r.profile ? "Profile · " : ""}${r.resumes} resume${r.resumes === 1 ? "" : "s"} ·
+            ${r.settings} settings · ${r.applications} application${r.applications === 1 ? "" : "s"}
+            ${r.skipped ? ` · ${r.skipped} skipped` : ""}</fieldset>`;
+          S.settings = await api("/settings");
+          applyTheme();
+          refreshStats();
+        } catch (e) {
+          out.innerHTML = `<fieldset><legend>⚠ Couldn't restore</legend>${esc(e.message)}</fieldset>`;
+        }
+        bkFile.value = "";
       };
       b.querySelector("#cAdd").onclick = async () => {
         try {

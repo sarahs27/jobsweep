@@ -140,6 +140,40 @@ Tailoring then selects from that bank. It never writes a bullet that isn't in yo
 
 ---
 
+## Moving to another machine
+
+Yes — it runs anywhere with Node 24+, and nothing in it is tied to the machine it was
+built on. But `data/` and `profile.json` are gitignored, so a fresh clone gets the code
+and none of *you*: no profile, no resume files, no application history.
+
+**Before you leave the old machine**, in Settings → *Move to another machine*, click
+**Export backup** (or `npm run backup`). You get one JSON file with your profile, your
+resume PDFs, your settings, and every application you're tracking. Put it somewhere that
+isn't the old laptop.
+
+**On the new one:**
+
+```bash
+git clone https://github.com/sarahs27/jobsweep.git
+cd jobsweep
+npm run init
+npm run backup -- --restore ~/Downloads/jobsweep-backup-2026-09-02.json
+npm run ingest      # refill the feed, ~80s
+npm start
+```
+
+Or skip the CLI: `npm run init && npm start`, then Settings → **Import backup**.
+
+Importing merges rather than replaces, and on a conflict the newer edit wins, so running
+it twice is harmless and you can't clobber work you did on the other machine. The 3,000
+discovered jobs deliberately aren't in the file — they're public data that a sweep
+rebuilds in two minutes, and shipping them would only make the backup big and stale.
+
+Two per-machine things the backup can't carry: your `.env` (the Anthropic key) and the
+unpacked extension, which you load again from `chrome://extensions`.
+
+---
+
 ## The extension
 
 ```
@@ -219,13 +253,14 @@ connection pool, because at this size those are all cost and no benefit.
 | `npm run ingest` | One sweep from the CLI |
 | `npm run discover` | Mine the Simplify feeds for new ATS slugs (`-- --min=N`) |
 | `npm run verify` | Re-probe every watchlist slug (`-- --fix` disables dead ones) |
+| `npm run backup` | Write a portable backup (`-- --restore file.json` to read one back) |
 | `npm run typecheck` | `tsc --noEmit` (requires `npm install`) |
 
 ---
 
 ## Privacy
 
-`profile.json` and `data/` are gitignored. Your name, email, phone, GPA, and resume
+`profile.json`, `data/` and any backup file you export are gitignored. Your name, email, phone, GPA, and resume
 bullets never leave your machine except in the tailoring request to the Anthropic API,
 which only happens on a job you explicitly click "tailor" on, and only if you set a key.
 

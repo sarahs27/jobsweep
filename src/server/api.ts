@@ -8,6 +8,7 @@ import {
   listResumes, getResumeFile, defaultResume, setDefaultResume, deleteResume,
   saveResume, parseResume, applyParsedToProfile,
 } from "../core/resume.ts";
+import { exportAll, importAll } from "../core/backup.ts";
 
 export const STATUSES = [
   "discovered", "queued", "tailored", "ready_to_apply", "applied",
@@ -412,6 +413,23 @@ export async function parseResumeInto(id: number, overwrite: boolean) {
   const parsed = await parseResume(id);
   const profile = applyParsedToProfile(parsed, overwrite);
   return { parsed, profile };
+}
+
+// --- backup -----------------------------------------------------------------
+//
+// data/ and profile.json are gitignored, so cloning the repo on another machine
+// gets you the code and none of your stuff. This is how your stuff moves.
+
+export function makeBackup() {
+  return exportAll();
+}
+
+export function loadBackup(body: any) {
+  try {
+    return importAll(body);
+  } catch (e: any) {
+    throw new HttpError(400, e?.message ?? "could not read that backup");
+  }
 }
 
 // --- settings / profile / companies ----------------------------------------

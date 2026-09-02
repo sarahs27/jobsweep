@@ -28,12 +28,13 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.end(json);
 }
 
-async function readBody(req: IncomingMessage): Promise<any> {
+// 25 MB by default: a backup carries your resume PDFs inline as base64.
+async function readBody(req: IncomingMessage, max = 25_000_000): Promise<any> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > 5_000_000) throw new HttpError(413, "body too large");
+    if (size > max) throw new HttpError(413, "body too large");
     chunks.push(c as Buffer);
   }
   if (!chunks.length) return {};
@@ -97,6 +98,22 @@ async function route(req: IncomingMessage, res: ServerResponse) {
   if (m === "GET" && p === "/api/companies")return send(res, 200, api.listCompanies());
   if (m === "GET" && p === "/api/statuses") return send(res, 200, api.STATUSES);
   if (m === "GET" && p === "/api/resumes")  return send(res, 200, api.readResumes());
+
+  // --- backup ---
+  // Served as a download so the browser writes the file straight to disk; that
+  // file is the whole of you and is the thing you carry to another machine.
+  if (m === "GET" && p === "/api/backup") {
+    const body = JSON.stringify(api.makeBackup(), null, 2);
+    const stamp = new Date().toISOString().slice(0, 10);
+    res.writeHead(200, {
+      "content-type": "application/json; charset=utf-8",
+      "content-disposition": `attachment; filename="jobsweep-backup-${stamp}.json"`,
+      "cache-control": "no-store",
+    });
+    return res.end(body);
+  }
+  if (m === "POST" && p === "/api/restore")
+    return send(res, 200, api.loadBackup(await readBody(req)));
 
   // --- browser extension ---
   if (m === "GET" && p === "/api/extension/match")

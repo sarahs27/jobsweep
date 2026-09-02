@@ -14,6 +14,7 @@
     "ingest": "node --env-file-if-exists=.env src/scripts/ingest.ts",
     "discover": "node --env-file-if-exists=.env src/scripts/discover.ts",
     "verify": "node --env-file-if-exists=.env src/scripts/verify.ts",
+    "backup": "node --env-file-if-exists=.env src/scripts/backup.ts",
     "typecheck": "tsc --noEmit"
   },
   "optionalDependencies": {
