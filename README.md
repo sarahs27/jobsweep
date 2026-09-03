@@ -36,6 +36,20 @@ npm start         # → http://localhost:4173
 
 Then open **Profile** and fill it in, and **My Resumes** and upload your PDF.
 
+> ⚠️ **Do the Profile properly before you use the autofill.** It starts as a copy of
+> `profile.example.json`, and the placeholders are *live* until you overwrite them — the
+> stock email is `you@gmail.com` and the stock job is "Example Corp." The extension types
+> whatever is in there into real applications. The four that matter:
+>
+> - **email / phone / linkedin** — these go straight into every form
+> - **experience + projects bullets** — the tailor only ever *selects* from this bank, so
+>   whatever you write here is the ceiling on every tailored resume
+> - **voiceSamples** — replace the instructional placeholder with your own writing
+> - **preferredLocations** — drives both scoring and the 📍 filter
+>
+> [Parse](#your-resume) fills most of this off your PDF if you have an API key. By hand is
+> about fifteen minutes.
+
 Optional, for **Parse**, resume tailoring and cover letters — see
 [The API key](#the-api-key-and-what-it-costs):
 
@@ -271,7 +285,17 @@ fresh clone gets the code and none of *you*.
 backup** (or `npm run backup`). One JSON file with your profile, your resume PDFs, your
 settings, and every application you're tracking. Put it somewhere that isn't that laptop.
 
-**On the new one:**
+### Starting fresh instead
+
+You don't actually need the backup. Nothing in it is irreplaceable — your resume PDF you
+already have, your settings are cosmetic, and a re-typed profile takes about fifteen
+minutes. If moving a file off the old machine is awkward, just don't: clone, `npm run
+init`, `npm start`, then fill in Profile and re-upload your resume. You lose only the
+statuses of jobs you'd already applied to.
+
+The repo is the part that has to survive, and it's already on GitHub.
+
+### With a backup
 
 ```bash
 git clone https://github.com/sarahs27/jobsweep.git
