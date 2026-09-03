@@ -17,8 +17,9 @@ the submit button, which you click yourself.
 5. [The Chrome extension](#the-chrome-extension) — the autofill
 6. [Tracking your applications](#tracking-your-applications) — what's automatic, what isn't
 7. [Filtering the feed](#filtering-the-feed) — location, dates, fit
-8. [Moving to another machine](#moving-to-another-machine)
-9. [Reference](#reference) — scripts, layout, design decisions
+8. [Moving to another machine](#moving-to-another-machine) — and wiping the old one
+9. [Troubleshooting](#troubleshooting)
+10. [Reference](#reference) — env vars, scripts, layout, known gaps
 
 ---
 
@@ -321,9 +322,77 @@ the file — public data that a sweep rebuilds in two minutes.
 - **Your git SSH key**, if you cloned that way. Clone over **HTTPS** if you don't have one
   on the new machine.
 
+### Wiping the old machine
+
+If the machine stops being yours — a returned work laptop — your personal data is in three
+places outside the repo's git history. Delete them:
+
+```bash
+rm -rf ~/jobsweep/data          # the db: your resume PDFs, tracker, every job
+rm -f  ~/jobsweep/profile.json  # name, email, phone, GPA, bullets
+rm -f  ~/jobsweep/.env          # the API key
+rm -f  ~/jobsweep-backup-*.json ~/Desktop/jobsweep-backup-*.json
+```
+
+Then **revoke that machine's API key** at
+[console.anthropic.com](https://console.anthropic.com) → API Keys. Deleting `.env` removes
+the file, not the key's ability to spend your money.
+
+None of this touches GitHub — `data/`, `profile.json` and `.env` were never committed.
+
+---
+
+## Troubleshooting
+
+**"No ANTHROPIC_API_KEY set"** on Parse, Tailor, Cover letter or Distil voice card.
+Expected without a key — see [The API key](#the-api-key-and-what-it-costs). If you *have*
+written `.env`, you almost certainly didn't restart the server: the key is read once at
+process start.
+
+**The extension says "Can't reach JobSweep at localhost:4173."** The server isn't running.
+`npm start` in the jobsweep folder, then reopen the popup.
+
+**The extension popup opens but Fill does nothing on this site.** `extension/manifest.json`
+lists `host_permissions` for twelve ATS domains (Greenhouse, Lever, Ashby, SmartRecruiters,
+Workday, iCIMS, Jobvite, BambooHR, Breezy, Workable, Rippling). Chrome will not let it
+touch a domain that isn't on that list. Add the domain to the array, then hit ↻ on the
+extension card at `chrome://extensions`. The **Autofill Sheet** window is the fallback —
+same fields, click-to-copy.
+
+**Something's wrong with the filled values** — wrong email, "Example Corp." Your Profile is
+still on the [seeded placeholders](#quickstart). That's the fix, not the extension.
+
+**`EADDRINUSE` on startup.** Something else has 4173. `PORT=4174 npm start` — but then the
+extension can't find it, so also change the two `localhost:4173` references in
+`extension/popup.js` and `extension/manifest.json`.
+
+**Errors about `node:sqlite`, or a syntax error in a `.ts` file on startup.** Your Node is
+too old. `node -v` must be 24 or higher; this was built on 26.3.
+
+**The feed looks empty or too small.** It defaults to the past 3 months and hides anything
+below your minimum fit score. Set the date range to "Any age," clear the 📍 box, and check
+**Locations only** isn't on in Profile.
+
+**Scores look stale after editing your Profile.** Changing your profile does not re-score
+jobs already in the database. Profile → **Re-score** (`#pRescore`) does, and reports how
+many changed.
+
+**A sweep found nothing new.** Normal. Roles post a few times an hour and the same feeds
+are polled every ~10 minutes. Check **Activity** for the last run and any source errors.
+
 ---
 
 ## Reference
+
+### Environment variables
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | unset | Enables Parse, tailoring, cover letters, voice card |
+| `PORT` | `4173` | Server port |
+| `JOBSWEEP_DB` | `data/jobsweep.db` | Database file — point it elsewhere to test against a scratch db |
+
+All three are read from `.env` at startup.
 
 ### Scripts
 
@@ -389,6 +458,19 @@ cleanly without.
 GPA and resume bullets never leave your machine except in a tailoring request to the
 Anthropic API — which happens only on a job you explicitly click "tailor" on, and only if
 you set a key.
+
+### Known gaps
+
+Honest state of things, so nothing surprises you later:
+
+- **The extension has never been run against a live ATS application.** The field-matching
+  logic is written and the fallbacks are in place, but it has not been proven on a real
+  Greenhouse or Workday form. Expect to fix something the first time. Start on a job you
+  don't care much about.
+- **Responses are manual.** No email integration, so jobsweep cannot know a company
+  replied — see [Tracking](#tracking-your-applications).
+- **The tailored resume is a list of bullets, not a PDF.** The attached file is always your
+  original.
 
 ### Roadmap
 
