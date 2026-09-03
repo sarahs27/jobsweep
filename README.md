@@ -13,11 +13,12 @@ the submit button, which you click yourself.
 1. [Quickstart](#quickstart)
 2. [How it works](#how-it-works) — the five-step loop
 3. [Your resume](#your-resume)
-4. [The Chrome extension](#the-chrome-extension) — the autofill
-5. [Tracking your applications](#tracking-your-applications) — what's automatic, what isn't
-6. [Filtering the feed](#filtering-the-feed) — location, dates, fit
-7. [Moving to another machine](#moving-to-another-machine)
-8. [Reference](#reference) — scripts, layout, design decisions
+4. [The API key, and what it costs](#the-api-key-and-what-it-costs)
+5. [The Chrome extension](#the-chrome-extension) — the autofill
+6. [Tracking your applications](#tracking-your-applications) — what's automatic, what isn't
+7. [Filtering the feed](#filtering-the-feed) — location, dates, fit
+8. [Moving to another machine](#moving-to-another-machine)
+9. [Reference](#reference) — scripts, layout, design decisions
 
 ---
 
@@ -35,15 +36,17 @@ npm start         # → http://localhost:4173
 
 Then open **Profile** and fill it in, and **My Resumes** and upload your PDF.
 
-Optional, for resume tailoring and cover letters:
+Optional, for **Parse**, resume tailoring and cover letters — see
+[The API key](#the-api-key-and-what-it-costs):
 
 ```bash
 npm install                            # pulls @anthropic-ai/sdk
 echo 'ANTHROPIC_API_KEY=sk-ant-...' > .env
+npm start                              # restart — the key is read at startup
 ```
 
-Without a key everything else still works — the tailor buttons say "no key set" instead of
-failing.
+Without a key everything else still works. The buttons that need one say
+*"No ANTHROPIC_API_KEY set"* instead of failing.
 
 ---
 
@@ -89,9 +92,11 @@ Two separate things happen with an upload:
 
 - **The bytes are stored verbatim**, and that exact file is what gets attached. An employer
   receives the resume you designed, not a re-render of it.
-- **Parse** (optional, needs a key) reads the PDF with Claude and fills your profile and
-  bullet bank. It only fills fields you left blank, and it merges rather than replaces, so
-  a second resume widens the bank instead of overwriting it.
+- **Parse** (optional, [needs a key](#the-api-key-and-what-it-costs)) reads the PDF with
+  Claude and fills your profile and bullet bank. It only fills fields you left blank, and
+  it merges rather than replaces, so a second resume widens the bank instead of
+  overwriting it. Without a key you fill the Profile in by hand — uploading and attaching
+  still work.
 
 **The tailor selects, it never invents.** It picks and lightly rephrases bullets that are
 already in your bank; any bullet the model returns that isn't in your bank is dropped
@@ -99,6 +104,62 @@ before you see it. You cannot end up with a fabricated internship on a resume yo
 
 > Not built yet: re-rendering the *tailored* bullets into your own PDF layout. Today the
 > tailored bullets are a list you copy, and the attached PDF is your original, untouched.
+
+---
+
+## The API key, and what it costs
+
+Four features call the Anthropic API: **Parse**, the voice card, resume tailoring, and
+cover letters. Nothing else does. Without a key they show *"No ANTHROPIC_API_KEY set"* and
+the rest of the app is unaffected.
+
+### Setting it up
+
+1. Make an account at [console.anthropic.com](https://console.anthropic.com) with your
+   **personal** email and card. This is a pay-as-you-go API account and is separate from a
+   Claude.ai subscription — a Pro or Max plan gives you **no** API credit.
+2. Load **$5** and set a monthly spend limit under Settings → Limits. That's a hard stop.
+3. API keys → create one. Copy it — it's shown once.
+4. In the jobsweep folder: `echo 'ANTHROPIC_API_KEY=sk-ant-...' > .env`
+5. Restart the server. The key is read at process start (`npm start` loads `.env` via
+   `--env-file-if-exists`), so a running server won't pick it up.
+
+### What it costs
+
+Everything else in jobsweep is free — the job feeds are public JSON with no keys, the
+database is a file on your disk, and it runs on your own machine. There is nothing to host
+and no subscription.
+
+The API is billed per token. At `claude-opus-5` rates ($5 per million in, $25 per million
+out):
+
+| Action | How often | Rough cost |
+| --- | --- | --- |
+| **Parse** a resume PDF | once per resume version | ~5¢ |
+| Voice card | once | ~2¢ |
+| Tailor a resume for a job | per job you pick | ~3¢ |
+| Cover letter | per job you pick | ~1.5¢ |
+
+**≈8¢ to set up, then ≈4–5¢ per application. Two hundred applications is about $9–10**,
+spread over months.
+
+Estimates, but they can't run away. Every call is capped in `src/core/tailor.ts`: job
+descriptions are truncated before sending (6000 chars for tailoring, 4000 for a cover
+letter) and output is capped per call. There is no loop, no retry storm, and no background
+usage — it spends only when you click a button.
+
+To cut it further, change `MODEL` at the top of `src/core/tailor.ts` to a Sonnet model.
+Several times cheaper, and plenty for "pick the six best bullets from this list."
+
+### One key, any number of machines
+
+The key belongs to your account, not to a computer. The same string works anywhere you
+paste it into a `.env`.
+
+**Create a separate key per machine** and label them. Then you can revoke one without
+breaking the other — which matters if a machine stops being yours. `.env` is gitignored,
+but it's still a plaintext file on that disk, so **revoke that machine's key before you
+hand it over.**
 
 ---
 
@@ -227,9 +288,14 @@ Importing merges and the newer edit wins, so running it twice is harmless and yo
 clobber work you did on the other machine. The 3,000 discovered jobs deliberately aren't in
 the file — public data that a sweep rebuilds in two minutes.
 
-**Three things per machine the backup can't carry:** your `.env` (the API key), the
-unpacked extension (reload it from `chrome://extensions`), and — if you cloned over SSH —
-your git key. Clone over **HTTPS** if you don't have one on the new machine.
+**Three things per machine the backup can't carry:**
+
+- **Your `.env`.** Deliberate — you don't want a live API key inside a JSON file you email
+  yourself. Write it again on the new machine; see
+  [The API key](#the-api-key-and-what-it-costs).
+- **The unpacked extension.** Reload it from `chrome://extensions`.
+- **Your git SSH key**, if you cloned that way. Clone over **HTTPS** if you don't have one
+  on the new machine.
 
 ---
 
